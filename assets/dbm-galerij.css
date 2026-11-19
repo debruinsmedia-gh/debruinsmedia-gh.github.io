@@ -1,0 +1,78 @@
+/* Gemaakt door DBM Suite. Dit bestand wordt bij elke update vervangen: eigen aanpassingen in eigen.css. */
+@font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+
+:root {
+  --dbm-tekst: #1d1d1b;
+  --dbm-zacht: #6b6b66;
+  --dbm-lijn: rgba(29, 29, 27, 0.18);
+  --dbm-achtergrond: transparent;
+  --dbm-vlak: #ece7e0;
+  --dbm-tussenruimte: 6px;
+  --dbm-rijhoogte: 270px;
+  --dbm-letter: "DBM Montserrat", "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--dbm-achtergrond); color: var(--dbm-tekst); font-family: var(--dbm-letter);
+  -webkit-font-smoothing: antialiased; }
+
+.dbm-galerij-pagina { padding: 18px clamp(10px, 3vw, 40px) 40px; }
+.dbm-intro { max-width: 720px; margin: 0 auto 26px; text-align: center; font-size: 15px; line-height: 1.75; color: var(--dbm-zacht); }
+.dbm-intro p { margin: 0 0 12px; }
+.dbm-leeg { text-align: center; color: var(--dbm-zacht); }
+
+.dbm-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 22px; }
+.dbm-tab { font: 500 13px/1 var(--dbm-letter); letter-spacing: 0.03em; color: var(--dbm-tekst); background: transparent;
+  border: 1px solid var(--dbm-lijn); border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s; }
+.dbm-tab:hover { border-color: var(--dbm-tekst); }
+.dbm-tab.actief { background: var(--dbm-tekst); border-color: var(--dbm-tekst); color: #fff; }
+.dbm-tab:focus-visible, .dbm-foto:focus-visible, .dbm-lb button:focus-visible { outline: 2px solid #2a78d6; outline-offset: 2px; }
+
+/* Zonder JavaScript: nette vierkante tegels */
+.dbm-galerij { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--dbm-tussenruimte); }
+.dbm-foto { display: block; position: relative; overflow: hidden; background: var(--dbm-vlak); border-radius: 2px; }
+.dbm-foto img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .4s; }
+.dbm-foto:hover img { transform: scale(1.025); }
+.dbm-foto.verborgen { display: none; }
+
+/* Met JavaScript: rijen met gelijke hoogte (de foto's worden niet bijgesneden) */
+.dbm-galerij.dbm-rijen { display: flex; flex-wrap: wrap; gap: var(--dbm-tussenruimte); }
+.dbm-galerij.dbm-rijen .dbm-foto { flex: none; }
+.dbm-galerij.dbm-rijen .dbm-foto img { aspect-ratio: auto; object-fit: cover; }
+
+/* Vergroten */
+.dbm-lb { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(14, 14, 13, 0.95);
+  opacity: 0; transition: opacity .25s; touch-action: pan-y; }
+.dbm-lb.open { opacity: 1; }
+.dbm-lb[hidden] { display: none; }
+.dbm-lb figure { margin: 0; display: grid; place-items: center; }
+.dbm-lb img { max-width: 94vw; max-height: 86vh; width: auto; height: auto; object-fit: contain; opacity: 0;
+  transition: opacity .3s; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.dbm-lb img.geladen { opacity: 1; }
+.dbm-lb button { position: absolute; width: 46px; height: 46px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, 0.1); color: #fff; display: grid; place-items: center; transition: background-color .2s; }
+.dbm-lb button:hover { background: rgba(255, 255, 255, 0.22); }
+.dbm-lb button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+.dbm-lb .dbm-lb-sluit { top: 14px; right: 14px; }
+.dbm-lb .dbm-lb-vorige { left: 14px; top: 50%; transform: translateY(-50%); }
+.dbm-lb .dbm-lb-volgende { right: 14px; top: 50%; transform: translateY(-50%); }
+.dbm-lb-onder { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px;
+  color: rgba(255, 255, 255, 0.75); font: 500 12px/1.4 var(--dbm-letter); letter-spacing: 0.06em; }
+@media (max-width: 600px) {
+  .dbm-lb .dbm-lb-vorige, .dbm-lb .dbm-lb-volgende { top: auto; bottom: 8px; transform: none; }
+}
+
+.dbm-start { max-width: 640px; margin: 60px auto; padding: 0 20px; }
+.dbm-start h1 { font-weight: 600; font-size: 22px; }
+.dbm-start li { margin: 8px 0; }
+.dbm-start span { color: var(--dbm-zacht); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dbm-foto img, .dbm-lb, .dbm-lb img { transition: none; }
+  .dbm-foto:hover img { transform: none; }
+}

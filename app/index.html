@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1d1b">
+<title>DBM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icoon-192.png">
+<link rel="apple-touch-icon" href="icoon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="balk"><div><strong id="bedrijf">De Bruinsmedia</strong><span id="titel">Offerte</span></div>
+  <button type="button" class="knop-tekst" id="nieuw" hidden>Nieuw</button></header>
+<main id="scherm"></main>
+<nav class="tabs" aria-label="Onderdelen">
+  <button type="button" data-tab="offerte"><span class="i">＋</span>Offerte</button>
+  <button type="button" data-tab="overzicht"><span class="i">▦</span>Overzicht</button>
+  <button type="button" data-tab="klaargezet"><span class="i">⇪</span>Klaargezet</button>
+  <button type="button" data-tab="gegevens"><span class="i">⟳</span>Gegevens</button>
+</nav>
+<div id="toasts" aria-live="polite"></div>
+<script src="prijzen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

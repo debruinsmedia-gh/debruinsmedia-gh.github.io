@@ -1,0 +1,8 @@
+/* Eigen stijl voor de galerij. DBM Suite overschrijft dit bestand nooit.
+   Haal de /* en */ rond een regel weg en pas de waarde aan. Opslaan, dan in DBM Suite op Publiceren. */
+:root {
+  /* --dbm-tekst: #1d1d1b; */         /* kleur van tekst en de actieve filterknop */
+  /* --dbm-achtergrond: #ffffff; */   /* standaard doorzichtig, zodat de achtergrond van je Google Site doorschijnt */
+  /* --dbm-tussenruimte: 6px; */      /* ruimte tussen de foto's */
+  /* --dbm-rijhoogte: 270px; */       /* hoogte van een rij foto's op een groot scherm */
+}

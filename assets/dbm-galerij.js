@@ -1,0 +1,139 @@
+/* Gemaakt door DBM Suite. Galerij met rijen van gelijke hoogte, filterknoppen en vergroten. Geen externe code. */
+(() => {
+  "use strict";
+  const galerijen = [...document.querySelectorAll(".dbm-galerij")];
+  if (!galerijen.length) return;
+  const css = (naam, standaard) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(naam)) || standaard;
+
+  // Rijen met gelijke hoogte, zonder foto's bij te snijden
+  function schik(g) {
+    const breedte = g.clientWidth;
+    if (!breedte) return;
+    const gap = css("--dbm-tussenruimte", 6), basis = css("--dbm-rijhoogte", 270);
+    const doel = breedte < 500 ? basis * 0.56 : breedte < 900 ? basis * 0.78 : basis;
+    const items = [...g.querySelectorAll(".dbm-foto:not(.verborgen)")];
+    const zet = (rij, h, vol) => {
+      let gebruikt = 0;
+      rij.forEach(({ el, ar }, i) => {
+        let w = Math.floor(ar * h * 100) / 100;
+        if (vol && i === rij.length - 1) w = breedte - gap * (rij.length - 1) - gebruikt - 0.5;
+        gebruikt += w;
+        el.style.width = `${w}px`;
+        el.style.height = `${h.toFixed(2)}px`;
+      });
+    };
+    let rij = [], som = 0;
+    for (const el of items) {
+      const ar = (+el.dataset.w || 3) / (+el.dataset.h || 2);
+      rij.push({ el, ar });
+      som += ar;
+      if (som * doel + gap * (rij.length - 1) >= breedte) {
+        zet(rij, (breedte - gap * (rij.length - 1)) / som, true);
+        rij = []; som = 0;
+      }
+    }
+    if (rij.length) zet(rij, Math.min(doel, (breedte - gap * (rij.length - 1)) / som), false);
+    g.classList.add("dbm-rijen");
+  }
+  let gepland = 0;
+  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => galerijen.forEach(schik)); };
+  if ("ResizeObserver" in window) galerijen.forEach((g) => new ResizeObserver(allesSchikken).observe(g));
+  else window.addEventListener("resize", allesSchikken);
+  allesSchikken();
+
+  // Filterknoppen (alleen op de overzichtspagina)
+  const tabs = [...document.querySelectorAll(".dbm-tab")];
+  function filter(waarde) {
+    tabs.forEach((t) => {
+      const aan = t.dataset.filter === waarde;
+      t.classList.toggle("actief", aan);
+      t.setAttribute("aria-pressed", String(aan));
+    });
+    document.querySelectorAll(".dbm-foto").forEach((f) => f.classList.toggle("verborgen", !!waarde && f.dataset.cat !== waarde));
+    allesSchikken();
+    try { history.replaceState(null, "", waarde ? `#${waarde}` : location.pathname); } catch (e) { /* in een frame soms niet toegestaan */ }
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => filter(t.dataset.filter)));
+  const begin = decodeURIComponent(location.hash.slice(1));
+  if (begin && tabs.some((t) => t.dataset.filter === begin)) filter(begin);
+
+  // Vergroten
+  const ICOON = {
+    sluit: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    vorige: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    volgende: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  };
+  let lb, img, teller, titel, lijst = [], index = 0, terugFocus = null, startX = null;
+  function knop(klasse, label, icoon) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = klasse; b.setAttribute("aria-label", label); b.innerHTML = icoon;
+    return b;
+  }
+  function maak() {
+    lb = document.createElement("div");
+    lb.className = "dbm-lb"; lb.hidden = true;
+    lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Foto vergroot");
+    const fig = document.createElement("figure");
+    img = document.createElement("img");
+    img.addEventListener("load", () => img.classList.add("geladen"));
+    fig.append(img);
+    const onder = document.createElement("div");
+    onder.className = "dbm-lb-onder";
+    titel = document.createElement("span"); teller = document.createElement("span");
+    onder.append(titel, teller);
+    const sluit = knop("dbm-lb-sluit", "Sluiten", ICOON.sluit);
+    const vorige = knop("dbm-lb-vorige", "Vorige foto", ICOON.vorige);
+    const volgende = knop("dbm-lb-volgende", "Volgende foto", ICOON.volgende);
+    sluit.addEventListener("click", dicht);
+    vorige.addEventListener("click", () => toon(index - 1));
+    volgende.addEventListener("click", () => toon(index + 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb || e.target === fig) dicht(); });
+    lb.addEventListener("pointerdown", (e) => { startX = e.clientX; });
+    lb.addEventListener("pointerup", (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX; startX = null;
+      if (Math.abs(dx) > 50) toon(index + (dx < 0 ? 1 : -1));
+    });
+    lb.append(fig, onder, sluit, vorige, volgende);
+    document.body.append(lb);
+    document.addEventListener("keydown", (e) => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") dicht();
+      else if (e.key === "ArrowLeft") toon(index - 1);
+      else if (e.key === "ArrowRight") toon(index + 1);
+    });
+  }
+  function toon(i) {
+    index = (i + lijst.length) % lijst.length;
+    const a = lijst[index];
+    img.classList.remove("geladen");
+    img.src = a.href;
+    img.alt = a.querySelector("img")?.alt || "";
+    titel.textContent = tabs.length ? a.dataset.titel || "" : "";
+    teller.textContent = `${index + 1} / ${lijst.length}`;
+    [index + 1, index - 1].forEach((n) => { const v = lijst[(n + lijst.length) % lijst.length]; if (v) new Image().src = v.href; });
+  }
+  function open(a) {
+    if (!lb) maak();
+    lijst = [...a.closest(".dbm-galerij").querySelectorAll(".dbm-foto:not(.verborgen)")];
+    terugFocus = a;
+    lb.hidden = false;
+    requestAnimationFrame(() => lb.classList.add("open"));
+    document.documentElement.style.overflow = "hidden";
+    toon(lijst.indexOf(a));
+    lb.querySelector(".dbm-lb-sluit").focus();
+  }
+  function dicht() {
+    lb.classList.remove("open");
+    lb.hidden = true;
+    img.removeAttribute("src");
+    document.documentElement.style.overflow = "";
+    terugFocus?.focus();
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".dbm-foto");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    open(a);
+  });
+})();
