@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /app/
+Disallow: /data/
+Allow: /
+
+Sitemap: https://www.debruinsmedia.nl/sitemap.xml

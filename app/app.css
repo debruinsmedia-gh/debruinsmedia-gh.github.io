@@ -1,6 +1,6 @@
 @font-face { font-family: "DBM"; src: url("../assets/fonts/Montserrat-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "DBM"; src: url("../assets/fonts/Montserrat-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "DBM"; src: url("../assets/fonts/Montserrat-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DBM"; src: url("../assets/fonts/Montserrat-Bold.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
 :root {
   --inkt: #1d1d1b; --grijs: #6b6b66; --lijn: #e1e0d9; --vlak: #f4f2ee; --wit: #fff; --blauw: #2a78d6; --oranje: #b5741a;
   --rood: #b42318; --groen: #1f7a3d; --letter: "DBM", "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;

@@ -1,7 +1,7 @@
 /* Gemaakt door DBM Suite. Dit bestand wordt bij elke update vervangen: eigen aanpassingen in eigen.css. */
 @font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Bold.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
 
 :root {
   --dbm-tekst: #1d1d1b;
@@ -11,6 +11,8 @@
   --dbm-vlak: #ece7e0;
   --dbm-tussenruimte: 6px;
   --dbm-rijhoogte: 270px;
+  --dbm-ruimte: 14px;          /* ruimte tussen foto's bij Uitgelicht en Raster */
+  --dbm-breedte: 1140px;       /* maximale breedte van de pagina */
   --dbm-letter: "DBM Montserrat", "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -43,6 +45,42 @@ html, body { margin: 0; background: var(--dbm-achtergrond); color: var(--dbm-tek
 .dbm-galerij.dbm-rijen { display: flex; flex-wrap: wrap; gap: var(--dbm-tussenruimte); }
 .dbm-galerij.dbm-rijen .dbm-foto { flex: none; }
 .dbm-galerij.dbm-rijen .dbm-foto img { aspect-ratio: auto; object-fit: cover; }
+
+/* Kop en intro (tekst.txt) */
+.dbm-kop { font-weight: 600; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; letter-spacing: .005em; margin: 0 0 12px; color: var(--dbm-tekst); }
+.dbm-indeling-uitgelicht, .dbm-indeling-raster { max-width: calc(var(--dbm-breedte) + 2 * clamp(10px, 3vw, 40px)); margin: 0 auto; }
+
+/* Uitgelicht: liggende foto's over de volle breedte, portretten in een raster */
+.dbm-uitgelicht { display: grid; gap: var(--dbm-ruimte); margin-bottom: var(--dbm-ruimte); }
+.dbm-foto.dbm-breed img { aspect-ratio: auto; height: auto; }
+.dbm-raster { display: grid; gap: var(--dbm-ruimte); }
+.dbm-raster-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dbm-raster-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dbm-raster-1 { grid-template-columns: minmax(0, 520px); justify-content: center; }
+.dbm-foto.dbm-staand img { aspect-ratio: 4 / 5; object-position: 50% 30%; }  /* gezichten zitten meestal in het bovenste deel */
+
+/* Kolommen (metselwerk) en Mozaïek: alle foto's heel, elke foto in de kortste kolom */
+.dbm-kolommen { columns: 3 220px; column-gap: var(--dbm-tussenruimte); }   /* zonder JavaScript */
+.dbm-kolommen .dbm-foto { break-inside: avoid; margin-bottom: var(--dbm-tussenruimte); }
+.dbm-kolommen.geschikt { columns: auto; display: flex; align-items: flex-start; gap: var(--dbm-tussenruimte); }
+.dbm-kolommen.geschikt .dbm-kolom { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--dbm-tussenruimte); }
+.dbm-kolommen.geschikt .dbm-foto { margin: 0; }
+.dbm-foto.dbm-metsel img { aspect-ratio: auto; height: auto; }
+.dbm-mozaiek { --dbm-tussenruimte: 0px; }
+.dbm-mozaiek .dbm-foto { border-radius: 0; }
+.dbm-vierkant .dbm-foto img { aspect-ratio: 1; }
+@media (max-width: 700px) {
+  .dbm-raster-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root { --dbm-ruimte: 8px; }
+}
+
+/* Afsluiter met knop */
+.dbm-cta { max-width: 760px; margin: 48px auto 8px; padding: 36px 20px 8px; border-top: 1px solid var(--dbm-lijn); text-align: center; }
+.dbm-cta-tekst { margin: 0 0 18px; font-size: clamp(17px, 2vw, 20px); font-weight: 500; line-height: 1.4; }
+.dbm-knop { display: inline-block; padding: 14px 28px; border-radius: 999px; background: var(--dbm-tekst); color: #fff;
+  font: 500 14px/1 var(--dbm-letter); letter-spacing: .04em; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.dbm-knop:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .15); }
+.dbm-knop:focus-visible { outline: 2px solid #2a78d6; outline-offset: 3px; }
 
 /* Vergroten */
 .dbm-lb { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(14, 14, 13, 0.95);

@@ -54,7 +54,7 @@
     $$(".tabs button").forEach((b) => b.classList.toggle("actief", b.dataset.tab === tab));
     $("#titel").textContent = { offerte: "Offerte", overzicht: "Overzicht", klaargezet: "Klaargezet", gegevens: "Gegevens" }[tab];
     $("#nieuw").hidden = tab !== "offerte";
-    $("#bedrijf").textContent = gegevens?.bedrijf?.naam || "De Bruinsmedia";
+    $("#bedrijf").textContent = gegevens?.bedrijf?.naam || "De Bruins Media";
     ({ offerte: toonOfferte, overzicht: toonOverzicht, klaargezet: toonKlaargezet, gegevens: toonGegevens })[tab]();
     window.scrollTo(0, 0);
   }

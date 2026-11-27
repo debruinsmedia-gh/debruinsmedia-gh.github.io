@@ -2,7 +2,10 @@
 (() => {
   "use strict";
   const galerijen = [...document.querySelectorAll(".dbm-galerij")];
-  if (!galerijen.length) return;
+  const metselwerk = [...document.querySelectorAll(".dbm-kolommen")];
+  if (!document.querySelector(".dbm-foto")) return;
+  // De volgorde van de foto's onthouden (kolommen zetten ze anders in de pagina; vergroten volgt jouw volgorde)
+  document.querySelectorAll(".dbm-foto").forEach((a, i) => { a.dataset.volg = i; });
   const css = (naam, standaard) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(naam)) || standaard;
 
   // Rijen met gelijke hoogte, zonder foto's bij te snijden
@@ -35,9 +38,29 @@
     if (rij.length) zet(rij, Math.min(doel, (breedte - gap * (rij.length - 1)) / som), false);
     g.classList.add("dbm-rijen");
   }
+  // Kolommen en mozaïek: elke foto in de kortste kolom, alle foto's heel
+  function metsel(g) {
+    const breedte = g.clientWidth;
+    if (!breedte) return;
+    const mozaiek = g.classList.contains("dbm-mozaiek");
+    const aantal = breedte < 560 ? 2 : breedte < (mozaiek ? 1100 : 1000) ? 3 : 4;
+    if (g.dataset.kolommen === String(aantal) && g.classList.contains("geschikt")) return;
+    const fotos = [...g.querySelectorAll(".dbm-foto")].sort((a, b) => a.dataset.volg - b.dataset.volg);
+    const kolommen = Array.from({ length: aantal }, () => { const k = document.createElement("div"); k.className = "dbm-kolom"; return k; });
+    const hoogte = new Array(aantal).fill(0);
+    for (const a of fotos) {
+      if (a.classList.contains("verborgen")) { kolommen[0].append(a); continue; }
+      const i = hoogte.indexOf(Math.min(...hoogte));
+      kolommen[i].append(a);
+      hoogte[i] += (+a.dataset.h || 2) / (+a.dataset.w || 3);
+    }
+    g.replaceChildren(...kolommen);
+    g.dataset.kolommen = String(aantal);
+    g.classList.add("geschikt");
+  }
   let gepland = 0;
-  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => galerijen.forEach(schik)); };
-  if ("ResizeObserver" in window) galerijen.forEach((g) => new ResizeObserver(allesSchikken).observe(g));
+  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => { galerijen.forEach(schik); metselwerk.forEach(metsel); }); };
+  if ("ResizeObserver" in window) [...galerijen, ...metselwerk].forEach((g) => new ResizeObserver(allesSchikken).observe(g));
   else window.addEventListener("resize", allesSchikken);
   allesSchikken();
 
@@ -50,6 +73,7 @@
       t.setAttribute("aria-pressed", String(aan));
     });
     document.querySelectorAll(".dbm-foto").forEach((f) => f.classList.toggle("verborgen", !!waarde && f.dataset.cat !== waarde));
+    metselwerk.forEach((g) => g.classList.remove("geschikt"));
     allesSchikken();
     try { history.replaceState(null, "", waarde ? `#${waarde}` : location.pathname); } catch (e) { /* in een frame soms niet toegestaan */ }
   }
@@ -115,7 +139,7 @@
   }
   function open(a) {
     if (!lb) maak();
-    lijst = [...a.closest(".dbm-galerij").querySelectorAll(".dbm-foto:not(.verborgen)")];
+    lijst = [...(a.closest("main") || document).querySelectorAll(".dbm-foto:not(.verborgen)")].sort((x, y) => x.dataset.volg - y.dataset.volg);
     terugFocus = a;
     lb.hidden = false;
     requestAnimationFrame(() => lb.classList.add("open"));
