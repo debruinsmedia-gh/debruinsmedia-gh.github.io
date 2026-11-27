@@ -188,6 +188,21 @@
   var forceer = /[?&]beweging=1(&|$)/.test(location.search);
   var weinigBeweging = !forceer && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var spaarstand = !!(navigator.connection && navigator.connection.saveData);
+  // In DBM Suite (het voorbeeld en de bewerkstand) spelen films altijd, ook als je computer op 'minder beweging' staat:
+  // zo zie je wat bezoekers zien. Bezoekers met 'minder beweging' of databesparen zien alleen de voorbeeldfoto.
+  var inDBMSuite = /[?&]bw=/.test(location.search);
+  var filmsStil = (weinigBeweging || spaarstand) && !inDBMSuite;
+  // Laadt een film niet, dan zegt het voorbeeld in DBM Suite waarom (op je echte site blijft gewoon de voorbeeldfoto staan)
+  function filmFout(v) {
+    if (!inDBMSuite || !v.parentNode) return;
+    var e = v.error, code = e ? e.code : 0, oud = v.parentNode.querySelector(".film-fout");
+    if (oud) return;
+    if (window.getComputedStyle(v.parentNode).position === "static") v.parentNode.style.position = "relative";
+    var m = document.createElement("p"); m.className = "film-fout";
+    m.textContent = "De film laadt niet" + (code === 4 ? " (het bestand is niet gevonden of je filmadres werkt nog niet)" :
+      code === 2 ? " (geen verbinding met je filmopslag)" : code === 3 ? " (het bestand is kapot)" : "") + ": " + (v.currentSrc || v.getAttribute("src") || "");
+    v.parentNode.appendChild(m);
+  }
 
   // Een film op de plek van een foto: welke versie (1080p, 720p of 480p) past bij de plek, het scherm en de verbinding?
   // Een stille filmlus hoeft niet scherper dan wat er op het scherm past; op een trage verbinding een stap lager.
@@ -225,7 +240,8 @@
   // Video of film bovenaan: pas laden als de pagina er staat, en niet als je bewegend beeld of dataverbruik beperkt
   var video = document.querySelector(".held-video");
   var pauze = document.querySelector(".video-pauze");
-  if (video && !weinigBeweging && !spaarstand) {
+  if (video && !filmsStil) {
+    video.addEventListener("error", function () { filmFout(video); });
     var bronnenHeld = null;
     try { bronnenHeld = JSON.parse(video.getAttribute("data-bronnen") || "null"); } catch (x) { bronnenHeld = null; }
     var start = function () {
@@ -259,7 +275,8 @@
     if (scherp && snel && nodig > 1700) v.setAttribute("poster", scherp);
     else if (groot && nodig > 900) v.setAttribute("poster", groot);
   });
-  if (filmFotos.length && !weinigBeweging && !spaarstand && "IntersectionObserver" in window) {
+  if (filmFotos.length && !filmsStil && "IntersectionObserver" in window) {
+    Array.prototype.forEach.call(filmFotos, function (v) { v.addEventListener("error", function () { filmFout(v); }); });
     var zetKnop = function (v) {  // pauzeknop (niet in een link, en niet in de bewerkstand van DBM Suite)
       var plek = v.parentNode;
       if (inBewerkstand || !plek || v.closest("a")) return;

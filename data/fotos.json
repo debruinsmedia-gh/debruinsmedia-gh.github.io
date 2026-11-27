@@ -4048,5 +4048,155 @@
     "h": 2400
    }
   }
+ },
+ "Over mij/Efteling0001-3.jpg": {
+  "mtime": 1795812970,
+  "grootte": 1079518,
+  "slug": "over-mij",
+  "basis": "efteling0001-3",
+  "w": 1545,
+  "h": 2317,
+  "formaten": {
+   "640": {
+    "pad": "efteling0001-3-640.webp",
+    "w": 427,
+    "h": 640
+   },
+   "1280": {
+    "pad": "efteling0001-3-1280.webp",
+    "w": 854,
+    "h": 1280
+   },
+   "2400": {
+    "pad": "efteling0001-3-2400.webp",
+    "w": 1545,
+    "h": 2317
+   }
+  }
+ },
+ "Over mij/DBMherfst0008.png": {
+  "mtime": 1795812859,
+  "grootte": 64365053,
+  "slug": "over-mij",
+  "basis": "dbmherfst0008",
+  "w": 7008,
+  "h": 4672,
+  "formaten": {
+   "640": {
+    "pad": "dbmherfst0008-640.webp",
+    "w": 640,
+    "h": 427
+   },
+   "1280": {
+    "pad": "dbmherfst0008-1280.webp",
+    "w": 1280,
+    "h": 853
+   },
+   "2400": {
+    "pad": "dbmherfst0008-2400.webp",
+    "w": 2400,
+    "h": 1600
+   }
+  }
+ },
+ "Over mij/Efteling0002-2.jpg": {
+  "mtime": 1795812958,
+  "grootte": 9719120,
+  "slug": "over-mij",
+  "basis": "efteling0002-2",
+  "w": 5147,
+  "h": 7721,
+  "formaten": {
+   "640": {
+    "pad": "efteling0002-2-640.webp",
+    "w": 427,
+    "h": 640
+   },
+   "1280": {
+    "pad": "efteling0002-2-1280.webp",
+    "w": 853,
+    "h": 1280
+   },
+   "2400": {
+    "pad": "efteling0002-2-2400.webp",
+    "w": 1600,
+    "h": 2400
+   }
+  }
+ },
+ "Over mij/DBM ALMANAK0007.jpg": {
+  "mtime": 1795813015,
+  "grootte": 30235580,
+  "slug": "over-mij",
+  "basis": "dbm-almanak0007",
+  "w": 7008,
+  "h": 4672,
+  "formaten": {
+   "640": {
+    "pad": "dbm-almanak0007-640.webp",
+    "w": 640,
+    "h": 427
+   },
+   "1280": {
+    "pad": "dbm-almanak0007-1280.webp",
+    "w": 1280,
+    "h": 853
+   },
+   "2400": {
+    "pad": "dbm-almanak0007-2400.webp",
+    "w": 2400,
+    "h": 1600
+   }
+  }
+ },
+ "Over mij/Efteling0008.jpg": {
+  "mtime": 1795812933,
+  "grootte": 7124528,
+  "slug": "over-mij",
+  "basis": "efteling0008",
+  "w": 3773,
+  "h": 5660,
+  "formaten": {
+   "640": {
+    "pad": "efteling0008-640.webp",
+    "w": 427,
+    "h": 640
+   },
+   "1280": {
+    "pad": "efteling0008-1280.webp",
+    "w": 853,
+    "h": 1280
+   },
+   "2400": {
+    "pad": "efteling0008-2400.webp",
+    "w": 1600,
+    "h": 2400
+   }
+  }
+ },
+ "Over mij/DBM ALMANAK0002.jpg": {
+  "mtime": 1795813015,
+  "grootte": 13956402,
+  "slug": "over-mij",
+  "basis": "dbm-almanak0002",
+  "w": 7008,
+  "h": 4672,
+  "formaten": {
+   "640": {
+    "pad": "dbm-almanak0002-640.webp",
+    "w": 640,
+    "h": 427
+   },
+   "1280": {
+    "pad": "dbm-almanak0002-1280.webp",
+    "w": 1280,
+    "h": 853
+   },
+   "2400": {
+    "pad": "dbm-almanak0002-2400.webp",
+    "w": 2400,
+    "h": 1600
+   }
+  }
  }
 }
