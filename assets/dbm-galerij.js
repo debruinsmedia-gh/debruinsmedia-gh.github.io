@@ -12,8 +12,13 @@
   function schik(g) {
     const breedte = g.clientWidth;
     if (!breedte) return;
-    const gap = css("--dbm-tussenruimte", 6), basis = css("--dbm-rijhoogte", 270);
-    const doel = breedte < 500 ? basis * 0.56 : breedte < 900 ? basis * 0.78 : basis;
+    const gap = css("--dbm-tussenruimte", 6), standaard = css("--dbm-rijhoogte", 270);
+    // Eén hoogte, of een hoogte per rij ('380,260,300'): rijen voorbij de lijst krijgen de laatste
+    const lijst = String(g.dataset.rijhoogte || "").split(",").map(Number).filter((x) => x > 0);
+    const factor = breedte < 500 ? 0.56 : breedte < 900 ? 0.78 : 1;
+    let nr = 0;
+    const doelVan = (n) => (lijst.length ? lijst[Math.min(n, lijst.length - 1)] : standaard) * factor;
+    let doel = doelVan(0);
     const items = [...g.querySelectorAll(".dbm-foto:not(.verborgen)")];
     const zet = (rij, h, vol) => {
       let gebruikt = 0;
@@ -32,10 +37,11 @@
       som += ar;
       if (som * doel + gap * (rij.length - 1) >= breedte) {
         zet(rij, (breedte - gap * (rij.length - 1)) / som, true);
-        rij = []; som = 0;
+        rij.forEach(({ el }) => { el.dataset.rij = nr; });
+        rij = []; som = 0; nr += 1; doel = doelVan(nr);
       }
     }
-    if (rij.length) zet(rij, Math.min(doel, (breedte - gap * (rij.length - 1)) / som), false);
+    if (rij.length) { zet(rij, Math.min(doel, (breedte - gap * (rij.length - 1)) / som), false); rij.forEach(({ el }) => { el.dataset.rij = nr; }); }
     g.classList.add("dbm-rijen");
   }
   // Kolommen en mozaïek: elke foto in de kortste kolom, alle foto's heel
@@ -58,8 +64,35 @@
     g.dataset.kolommen = String(aantal);
     g.classList.add("geschikt");
   }
+  // Rijen die van grootte veranderen (venster breder of smaller, andere rijhoogte, filter), bewegen er vloeiend heen:
+  // elke foto schuift en groeit van waar hij stond naar zijn nieuwe plek. Pas als de foto's geladen zijn, en niet bij
+  // 'minder beweging'. Alleen foto's die in beeld zijn, bewegen.
+  const rustig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let geladen = document.readyState === "complete";
+  if (!geladen) window.addEventListener("load", () => setTimeout(() => { geladen = true; }, 300), { once: true });
+  const inBeeld = (r) => r.bottom > -100 && r.top < innerHeight + 100;
+  function schikMetBeweging(g) {
+    if (!geladen || rustig || !g.classList.contains("dbm-rijen") || !Element.prototype.animate) { schik(g); return; }
+    const fotos = [...g.querySelectorAll(".dbm-foto:not(.verborgen)")];
+    const voor = new Map(fotos.map((el) => [el, el.getBoundingClientRect()]));
+    fotos.forEach((el) => el.getAnimations().forEach((a) => { if (a.id === "dbm-rij") a.cancel(); }));
+    schik(g);
+    fotos.forEach((el) => {
+      const a = voor.get(el), b = el.getBoundingClientRect();
+      if (!b.width || !b.height || (!inBeeld(a) && !inBeeld(b))) return;
+      if (!a.width) {  // net weer zichtbaar (filter): zacht verschijnen
+        el.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { id: "dbm-rij", duration: 420, easing: "ease-out" });
+        return;
+      }
+      const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return;
+      el.animate([{ transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+                  { transformOrigin: "0 0", transform: "none" }], { id: "dbm-rij", duration: 520, easing: "cubic-bezier(.2, .7, .2, 1)" });
+    });
+  }
   let gepland = 0;
-  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => { galerijen.forEach(schik); metselwerk.forEach(metsel); }); };
+  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => { galerijen.forEach(schikMetBeweging); metselwerk.forEach(metsel); }); };
+  window.dbmGalerijSchikken = allesSchikken;  // DBM Suite (Bewerken): na het verschuiven van de rijhoogte
   if ("ResizeObserver" in window) [...galerijen, ...metselwerk].forEach((g) => new ResizeObserver(allesSchikken).observe(g));
   else window.addEventListener("resize", allesSchikken);
   allesSchikken();

@@ -347,6 +347,39 @@
     });
   });
 
+  // Diensten in zwart-wit: welke kaarten in rust in kleur zijn (Website › Vormgeving). 'midden': de middelste van elke rij
+  // met een oneven aantal (drie naast elkaar: de middelste); 'omenom': 1e, 3e, 5e …; 'omdetwee': 1e en 2e, 5e en 6e …
+  if (document.body.classList.contains("zwartwit")) {
+    var patroon = document.body.getAttribute("data-zwartwit") || "midden";
+    var zetPatroon = function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".kaarten"), function (rij) {
+        var kaarten = Array.prototype.filter.call(rij.children, function (k) { return k.classList.contains("kaart-dienst"); });
+        kaarten.forEach(function (k) { k.classList.remove("zw-kleur"); });
+        if (patroon === "omenom") kaarten.forEach(function (k, n) { if (n % 2 === 0) k.classList.add("zw-kleur"); });
+        if (patroon === "omdetwee") kaarten.forEach(function (k, n) { if (n % 4 < 2) k.classList.add("zw-kleur"); });
+        if (patroon === "midden") {
+          var rijen = [];
+          kaarten.forEach(function (k) {
+            var laatste = rijen[rijen.length - 1];
+            if (laatste && Math.abs(laatste[0].offsetTop - k.offsetTop) < 4) laatste.push(k); else rijen.push([k]);
+          });
+          rijen.forEach(function (r) { if (r.length >= 3 && r.length % 2 === 1) r[(r.length - 1) / 2].classList.add("zw-kleur"); });
+        }
+      });
+    };
+    zetPatroon();
+    var patroonWacht = null;
+    window.addEventListener("resize", function () { clearTimeout(patroonWacht); patroonWacht = setTimeout(zetPatroon, 150); });
+    window.addEventListener("load", zetPatroon);
+    // Op een telefoon of tablet (geen muis om op te wijzen) krijgt een foto ook kleur zodra de kaart midden in beeld is
+    if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(hover: hover)").matches)) {
+      var inKleur = new IntersectionObserver(function (items) {
+        items.forEach(function (item) { item.target.classList.toggle("in-kleur", item.isIntersecting); });
+      }, { rootMargin: "-30% 0px -30% 0px", threshold: 0 });
+      Array.prototype.forEach.call(document.querySelectorAll(".kaart-dienst"), function (el) { inKleur.observe(el); });
+    }
+  }
+
   // Beweging bij scrollen: blokken vliegen in beeld, foto's ontwikkelen, de grote foto schuift rustig mee
   // Minder beweging (instelling van de bezoeker): dan verschijnt alles alleen zacht, zonder schuiven of zoomen
   var beweging = document.body.classList.contains("beweging") && "IntersectionObserver" in window;
@@ -454,6 +487,42 @@
       eerste = false;
     };
     if (dienstVeld) dienstVeld.addEventListener("change", toonVragen);
+    // Welk pakket? 'Meer informatie' opent een venster met wat erin zit (uit het sjabloon van dat pakket), met 'Dit pakket
+    // kiezen'. Zonder venster-ondersteuning (heel oude browser) opent de link gewoon de dienstpagina.
+    var dialoog = formulier.querySelector(".pakket-dialoog");
+    if (dialoog && typeof dialoog.showModal === "function") {
+      var gekozen = null, opener = null;
+      Array.prototype.forEach.call(formulier.querySelectorAll("[data-pakket-info]"), function (a) {
+        a.addEventListener("click", function (e) {
+          var sjabloon = document.getElementById(a.getAttribute("data-pakket-info"));
+          if (!sjabloon || !sjabloon.content) return;
+          e.preventDefault();
+          dialoog.querySelector(".pd-inhoud").replaceChildren(sjabloon.content.cloneNode(true));
+          gekozen = a.closest(".pakket-keuze").querySelector('input[type="radio"]');
+          var alles = dialoog.querySelector(".pd-alles");
+          alles.href = a.href; alles.textContent = a.getAttribute("data-alles") || "Bekijk de hele pagina";
+          dialoog.querySelector("[data-pd-kies]").textContent = gekozen && gekozen.checked ? "Dit pakket is gekozen" : "Dit pakket kiezen";
+          opener = a;
+          dialoog.showModal();
+          dialoog.scrollTop = 0;
+        });
+      });
+      dialoog.querySelector("[data-pd-kies]").addEventListener("click", function () {
+        if (gekozen && !gekozen.disabled) {
+          gekozen.checked = true;
+          gekozen.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        dialoog.close();
+        if (gekozen) gekozen.focus({ preventScroll: true });
+      });
+      Array.prototype.forEach.call(dialoog.querySelectorAll("[data-pd-sluit]"), function (k) {
+        k.addEventListener("click", function () { dialoog.close(); });
+      });
+      dialoog.addEventListener("click", function (e) { if (e.target === dialoog) dialoog.close(); });  // naast het venster klikken
+      dialoog.addEventListener("close", function () {
+        if (opener && document.activeElement === document.body) opener.focus({ preventScroll: true });
+      });
+    }
     // Vanaf een dienstpagina of een pakket: alvast invullen
     var zoek = {};
     location.search.replace(/^\?/, "").split("&").forEach(function (d) {

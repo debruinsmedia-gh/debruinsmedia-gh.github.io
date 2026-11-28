@@ -22,7 +22,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--kophoogte) + 16px); }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--kophoogte) + 16px); }
 html.menu-open { overflow: hidden; }
 body { margin: 0; overflow-x: clip; background: var(--wit); color: var(--tekst); font: 400 17px/1.65 var(--letter);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -277,6 +277,30 @@ html.menu-smal .menu .menu-offerte { display: flex; margin-top: 28px; width: 100
 .keuze-pakket em { margin-top: 2px; color: var(--wolfraam-donker); font-size: 12.5px; font-style: normal; font-weight: 700; }
 .keuze-pakket input:checked + span small, .keuze-pakket input:checked + span em { color: #fff; }
 .formulier-bekijk { margin-left: 8px; color: var(--zacht); font-size: 14px; font-weight: 400; }
+/* Per pakket 'Meer informatie': een venster met wat erin zit, zonder het formulier te verlaten */
+.keuzes-pakket { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.pakket-keuze { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pakket-keuze .keuze, .pakket-keuze .keuze span { width: 100%; }
+.pakket-meer { margin-left: 4px; color: var(--zacht); font-size: 14px; text-underline-offset: 3px; }
+.pakket-meer:hover { color: var(--inkt); }
+.pakket-dialoog { width: min(580px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 16px;
+  background: var(--wit); color: var(--tekst); box-shadow: 0 28px 90px rgba(0, 0, 0, .3); overflow: auto; overscroll-behavior: contain; }
+.pakket-dialoog::backdrop { background: rgba(0, 0, 0, .55); }
+.pakket-dialoog[open] { animation: dbm-veld-in .3s var(--vaart) both; }
+.pd-x { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--inkt); font-size: 26px; line-height: 1; cursor: pointer; }
+.pd-x:focus-visible { outline: 3px solid var(--wolfraam); }
+.pi-foto { margin: 0; }
+.pi-foto img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.pi-tekst { padding: 24px clamp(20px, 4vw, 32px) 4px; }
+.pi-dienst { margin: 0 0 4px; color: var(--wolfraam-donker); font-size: 14px; font-weight: 600; }
+.pi-tekst h3 { margin: 0; font-size: clamp(22px, 2.4vw, 27px); }
+.pi-tekst h3 em { margin-left: 8px; color: var(--wolfraam-donker); font-size: 13px; font-style: normal; font-weight: 700; vertical-align: middle; }
+.pi-prijs { margin: 6px 0 0; font-size: 19px; font-weight: 600; }
+.pi-tekst .tekst { margin-top: 14px; }
+.pd-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 18px clamp(20px, 4vw, 32px) 26px; }
+.pd-alles { color: var(--zacht); font-size: 14px; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pakket-dialoog[open] { animation: none; } }
 @keyframes dbm-veld-in { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
 .aanvraag .getoond { animation: dbm-veld-in .45s var(--vaart) both; }
 .formulier-pakket { margin: 0 0 24px; padding: 14px 18px; border-left: 4px solid var(--wolfraam); border-radius: 8px; background: var(--doek);
@@ -811,3 +835,26 @@ video.foto-film { object-fit: cover; background: #1a1a1a; }
 .held-zonder .held-sub a[aria-current="page"] { background: #141412; border-color: #141412; color: #fff; }
 .film-fout { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; margin: 0; padding: 8px 12px; border-radius: 8px;
   background: rgba(176, 0, 32, .88); color: #fff; font-size: 13px; line-height: 1.35; word-break: break-all; }
+
+/* Diensten in zwart-wit (Website › Vormgeving): de foto's van de dienstkaarten zijn zwart-wit, behalve de kaarten van het
+   gekozen patroon (zw-kleur: de middelste van elke rij, om en om, of om de twee; site.js zet die). Wijs je een kaart aan,
+   dan krijgt die de kleur en worden de andere zwart-wit. Op een telefoon (geen muis) krijgt een foto ook kleur zodra de
+   kaart midden in beeld is. */
+.zwartwit .kaart-foto img, .zwartwit .kaart-foto video.foto-film { filter: grayscale(1); transition: filter .6s ease, transform .8s var(--vaart); }
+.zwartwit .kaart-dienst.zw-kleur .kaart-foto img, .zwartwit .kaart-dienst.zw-kleur .kaart-foto video.foto-film,
+.zwartwit .kaart-dienst:focus-within .kaart-foto img, .zwartwit .kaart-dienst:focus-within .kaart-foto video.foto-film,
+.zwartwit .kaart-dienst.in-kleur .kaart-foto img, .zwartwit .kaart-dienst.in-kleur .kaart-foto video.foto-film { filter: none; }
+@media (hover: hover) {
+  .zwartwit .kaarten:has(.kaart-dienst:hover) .kaart-dienst.zw-kleur:not(:hover) .kaart-foto img,
+  .zwartwit .kaarten:has(.kaart-dienst:hover) .kaart-dienst.zw-kleur:not(:hover) .kaart-foto video.foto-film { filter: grayscale(1); }
+  .zwartwit .kaart-dienst:hover .kaart-foto img, .zwartwit .kaart-dienst:hover .kaart-foto video.foto-film { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zwartwit .kaart-foto img, .zwartwit .kaart-foto video.foto-film { transition: none; }
+}
+
+/* Alle pakketten en prijzen: de korte zin hooguit drie regels (de hele zin staat in de pagina, zodat je hem in DBM Suite
+   kunt aanpassen); een lege zin neemt geen ruimte in */
+.ov-pakket p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ov-pakket p:empty { display: none; }
+.ov-pakket p[contenteditable] { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
