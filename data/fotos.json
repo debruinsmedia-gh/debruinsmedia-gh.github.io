@@ -2249,6 +2249,31 @@
    }
   }
  },
+ "Gala's/1. DBM OVUMDIESGALA20260023 (2).jpg": {
+  "mtime": 1795889329,
+  "grootte": 12017779,
+  "slug": "galas",
+  "basis": "1-dbm-ovumdiesgala20260023-2",
+  "w": 5768,
+  "h": 3845,
+  "formaten": {
+   "640": {
+    "pad": "1-dbm-ovumdiesgala20260023-2-640.webp",
+    "w": 640,
+    "h": 427
+   },
+   "1280": {
+    "pad": "1-dbm-ovumdiesgala20260023-2-1280.webp",
+    "w": 1280,
+    "h": 853
+   },
+   "2400": {
+    "pad": "1-dbm-ovumdiesgala20260023-2-2400.webp",
+    "w": 2400,
+    "h": 1600
+   }
+  }
+ },
  "Gala's/1. DBM OVUMDIESGALA20260023.jpg": {
   "mtime": 1780927247,
   "grootte": 12017779,
@@ -3621,6 +3646,31 @@
     "pad": "ovubestuurdmb-00071-2400.webp",
     "w": 1600,
     "h": 2400
+   }
+  }
+ },
+ "Nachtfeesten/dbmrr18112026-00033.jpg": {
+  "mtime": 1795896944,
+  "grootte": 22487711,
+  "slug": "nachtfeesten",
+  "basis": "dbmrr18112026-00033",
+  "w": 7008,
+  "h": 4672,
+  "formaten": {
+   "640": {
+    "pad": "dbmrr18112026-00033-640.webp",
+    "w": 640,
+    "h": 427
+   },
+   "1280": {
+    "pad": "dbmrr18112026-00033-1280.webp",
+    "w": 1280,
+    "h": 853
+   },
+   "2400": {
+    "pad": "dbmrr18112026-00033-2400.webp",
+    "w": 2400,
+    "h": 1600
    }
   }
  },

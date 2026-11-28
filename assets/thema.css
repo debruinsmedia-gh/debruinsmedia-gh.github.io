@@ -3,9 +3,17 @@
 @font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "DBM Montserrat"; src: url("fonts/Montserrat-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
-img.uc-0-0-1000-1000-475-252-67, video.foto-film.uc-0-0-1000-1000-475-252-67, .held-foto video.uc-0-0-1000-1000-475-252-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
+img.uc-0-0-1000-1000-471-253-67, video.foto-film.uc-0-0-1000-1000-471-253-67, .held-foto video.uc-0-0-1000-1000-471-253-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
+img.uc-0-0-1000-1000-487-314-67, video.foto-film.uc-0-0-1000-1000-487-314-67, .held-foto video.uc-0-0-1000-1000-487-314-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
 img.uc-0-0-1000-1000-657-283-150, video.foto-film.uc-0-0-1000-1000-657-283-150, .held-foto video.uc-0-0-1000-1000-657-283-150 { object-position: 50% 50%; transform-origin: 50% 50%; }
-img.uc-0-0-881-640-418-314-150, video.foto-film.uc-0-0-881-640-418-314-150, .held-foto video.uc-0-0-881-640-418-314-150 { object-position: 0% 0%; transform-origin: 0% 0%; scale: 1.135; }
 img.uc-0-217-990-758-495-596-150, video.foto-film.uc-0-217-990-758-495-596-150, .held-foto video.uc-0-217-990-758-495-596-150 { object-position: 0% 89.7%; transform-origin: 0% 89.7%; scale: 1.01; }
+img.uc-0-37-1000-726-500-400-150, video.foto-film.uc-0-37-1000-726-500-400-150, .held-foto video.uc-0-37-1000-726-500-400-150 { object-position: 50% 13.5%; transform-origin: 50% 13.5%; }
 img.uc-0-380-1000-482-646-660-150, video.foto-film.uc-0-380-1000-482-646-660-150, .held-foto video.uc-0-380-1000-482-646-660-150 { object-position: 50% 73.4%; transform-origin: 50% 73.4%; }
+img.uc-0-50-1000-588-448-280-67, video.foto-film.uc-0-50-1000-588-448-280-67, .held-foto video.uc-0-50-1000-588-448-280-67 { object-position: 50% 12.1%; transform-origin: 50% 12.1%; }
+img.uc-143-29-704-931-488-404-150, video.foto-film.uc-143-29-704-931-488-404-150, .held-foto video.uc-143-29-704-931-488-404-150 { object-position: 48.3% 42%; transform-origin: 48.3% 42%; scale: 1.074; }
 img.uc-183-89-793-662-603-429-67, video.foto-film.uc-183-89-793-662-603-429-67, .held-foto video.uc-183-89-793-662-603-429-67 { object-position: 88.4% 26.3%; transform-origin: 88.4% 26.3%; scale: 1.261; }
+img.uc-198-0-533-1000-464-500-150, video.foto-film.uc-198-0-533-1000-464-500-150, .held-foto video.uc-198-0-533-1000-464-500-150 { object-position: 42.4% 50%; transform-origin: 42.4% 50%; }
+img.uc-298-0-623-1000-609-500-150, video.foto-film.uc-298-0-623-1000-609-500-150, .held-foto video.uc-298-0-623-1000-609-500-150 { object-position: 79% 50%; transform-origin: 79% 50%; }
+img.uc-319-0-473-1000-597-378-169, video.foto-film.uc-319-0-473-1000-597-378-169, .held-foto video.uc-319-0-473-1000-597-378-169 { object-position: 60.5% 50%; transform-origin: 60.5% 50%; }
+section.held.hh-25 { min-height: 25vh; min-height: 25svh; }
+section.held.hh-100 { min-height: 100vh; min-height: 100svh; }

@@ -459,6 +459,7 @@
     location.search.replace(/^\?/, "").split("&").forEach(function (d) {
       var kv = d.split("="); if (kv[0]) { try { zoek[kv[0]] = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); } catch (x) { /* overslaan */ } }
     });
+    if (!zoek.voor && formulier.getAttribute("data-voor")) zoek.voor = formulier.getAttribute("data-voor");  // formulier op een dienstpagina
     if (zoek.voor && dienstVeld) {
       var namen = {};
       try { namen = JSON.parse(formulier.getAttribute("data-diensten") || "{}"); } catch (x) { namen = {}; }
