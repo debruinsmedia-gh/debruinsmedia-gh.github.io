@@ -192,15 +192,39 @@
   // zo zie je wat bezoekers zien. Bezoekers met 'minder beweging' of databesparen zien alleen de voorbeeldfoto.
   var inDBMSuite = /[?&]bw=/.test(location.search);
   var filmsStil = (weinigBeweging || spaarstand) && !inDBMSuite;
-  // Laadt een film niet, dan zegt het voorbeeld in DBM Suite waarom (op je echte site blijft gewoon de voorbeeldfoto staan)
+  // Laadt een versie van een film niet (bijvoorbeeld 720p), dan eerst een andere versie proberen: eerst kleiner, dan groter.
+  function volgendeBron(v) {
+    var bronnen = null;
+    try { bronnen = JSON.parse(v.getAttribute("data-bronnen") || "null"); } catch (x) { bronnen = null; }
+    if (!bronnen || !bronnen.length) return false;
+    var geprobeerd = v.dbmGeprobeerd = v.dbmGeprobeerd || [];
+    var nu = v.currentSrc || v.getAttribute("src") || "";
+    if (nu && geprobeerd.indexOf(nu) < 0) geprobeerd.push(nu);
+    var hNu = (bronnen.filter(function (b) { return b.src === nu; })[0] || {}).h || 100000;
+    var rest = bronnen.filter(function (b) { return geprobeerd.indexOf(b.src) < 0; });
+    if (!rest.length) return false;
+    rest.sort(function (a, b) {
+      var ka = a.h <= hNu ? 0 : 1, kb = b.h <= hNu ? 0 : 1;
+      return ka - kb || (ka ? a.h - b.h : b.h - a.h);
+    });
+    geprobeerd.push(rest[0].src);
+    speelVanaf(v, rest[0].src);
+    return true;
+  }
+  // Laadt geen enkele versie, dan zegt het voorbeeld in DBM Suite waarom (op je echte site blijft gewoon de voorbeeldfoto staan)
   function filmFout(v) {
+    if (volgendeBron(v)) return;
     if (!inDBMSuite || !v.parentNode) return;
     var e = v.error, code = e ? e.code : 0, oud = v.parentNode.querySelector(".film-fout");
     if (oud) return;
     if (window.getComputedStyle(v.parentNode).position === "static") v.parentNode.style.position = "relative";
+    var adressen = (v.dbmGeprobeerd && v.dbmGeprobeerd.length ? v.dbmGeprobeerd : [v.currentSrc || v.getAttribute("src") || ""]);
+    var host = (adressen[0].match(/^https?:\/\/([^\/]+)/) || [])[1] || "je filmopslag";
+    var namen = adressen.map(function (a) { var m = a.match(/(\d{3,4})p\.mp4/); return m ? m[1] + "p" : a; });
     var m = document.createElement("p"); m.className = "film-fout";
-    m.textContent = "De film laadt niet" + (code === 4 ? " (het bestand is niet gevonden of je filmadres werkt nog niet)" :
-      code === 2 ? " (geen verbinding met je filmopslag)" : code === 3 ? " (het bestand is kapot)" : "") + ": " + (v.currentSrc || v.getAttribute("src") || "");
+    m.textContent = "De film laadt niet" + (code === 4 ? ": " + namen.join(", ") + " niet gevonden op " + host +
+      ". Werkt je filmadres al? Kijk bij Website › Films › Controleren." :
+      code === 2 ? " (geen verbinding met " + host + ")" : code === 3 ? " (het bestand is kapot): " + namen.join(", ") : ": " + adressen[0]);
     v.parentNode.appendChild(m);
   }
 
