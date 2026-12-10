@@ -1,0 +1,6 @@
+Lora-ontwerp.woff en Lora-Italic-ontwerp.woff: een kleinere versie (alleen Latijnse tekens, gewicht 500) van Lora,
+gebruikt door 'Photobooth-strip ontwerpen' op je website.
+
+Lora: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic).
+Lora is uitgegeven onder de SIL Open Font License, versie 1.1: https://openfontlicense.org
+De licentietekst staat ook in de lettertypebestanden zelf.

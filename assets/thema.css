@@ -6,14 +6,16 @@
 img.uc-0-0-1000-1000-487-314-67, video.foto-film.uc-0-0-1000-1000-487-314-67, .held-foto video.uc-0-0-1000-1000-487-314-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
 img.uc-0-0-1000-1000-498-265-67, video.foto-film.uc-0-0-1000-1000-498-265-67, .held-foto video.uc-0-0-1000-1000-498-265-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
 img.uc-0-0-1000-1000-500-500-178, video.foto-film.uc-0-0-1000-1000-500-500-178, .held-foto video.uc-0-0-1000-1000-500-500-178 { object-position: 50% 50%; transform-origin: 50% 50%; }
-img.uc-0-0-1000-1000-657-283-150, video.foto-film.uc-0-0-1000-1000-657-283-150, .held-foto video.uc-0-0-1000-1000-657-283-150 { object-position: 50% 50%; transform-origin: 50% 50%; }
+img.uc-0-0-1000-1000-531-442-67, video.foto-film.uc-0-0-1000-1000-531-442-67, .held-foto video.uc-0-0-1000-1000-531-442-67 { object-position: 50% 50%; transform-origin: 50% 50%; }
+img.uc-0-186-1000-669-609-534-67, video.foto-film.uc-0-186-1000-669-609-534-67, .held-foto video.uc-0-186-1000-669-609-534-67 { object-position: 50% 56.2%; transform-origin: 50% 56.2%; }
 img.uc-0-217-990-758-495-596-150, video.foto-film.uc-0-217-990-758-495-596-150, .held-foto video.uc-0-217-990-758-495-596-150 { object-position: 0% 89.7%; transform-origin: 0% 89.7%; scale: 1.01; }
-img.uc-0-37-1000-726-500-400-150, video.foto-film.uc-0-37-1000-726-500-400-150, .held-foto video.uc-0-37-1000-726-500-400-150 { object-position: 50% 13.5%; transform-origin: 50% 13.5%; }
+img.uc-0-252-1000-669-533-587-67, video.foto-film.uc-0-252-1000-669-533-587-67, .held-foto video.uc-0-252-1000-669-533-587-67 { object-position: 50% 76.1%; transform-origin: 50% 76.1%; }
+img.uc-0-32-1000-409-512-244-67, video.foto-film.uc-0-32-1000-409-512-244-67, .held-foto video.uc-0-32-1000-409-512-244-67 { object-position: 50% 5.4%; transform-origin: 50% 5.4%; }
 img.uc-0-380-1000-482-646-660-150, video.foto-film.uc-0-380-1000-482-646-660-150, .held-foto video.uc-0-380-1000-482-646-660-150 { object-position: 50% 73.4%; transform-origin: 50% 73.4%; }
 img.uc-0-50-1000-588-448-280-67, video.foto-film.uc-0-50-1000-588-448-280-67, .held-foto video.uc-0-50-1000-588-448-280-67 { object-position: 50% 12.1%; transform-origin: 50% 12.1%; }
-img.uc-143-29-704-931-488-404-150, video.foto-film.uc-143-29-704-931-488-404-150, .held-foto video.uc-143-29-704-931-488-404-150 { object-position: 48.3% 42%; transform-origin: 48.3% 42%; scale: 1.074; }
-img.uc-198-0-533-1000-464-500-150, video.foto-film.uc-198-0-533-1000-464-500-150, .held-foto video.uc-198-0-533-1000-464-500-150 { object-position: 42.4% 50%; transform-origin: 42.4% 50%; }
 img.uc-207-89-793-662-589-428-67, video.foto-film.uc-207-89-793-662-589-428-67, .held-foto video.uc-207-89-793-662-589-428-67 { object-position: 100% 26.3%; transform-origin: 100% 26.3%; scale: 1.261; }
+img.uc-28-27-945-946-487-426-100, video.foto-film.uc-28-27-945-946-487-426-100, .held-foto video.uc-28-27-945-946-487-426-100 { object-position: 50.9% 50%; transform-origin: 50.9% 50%; scale: 1.057; }
 img.uc-298-0-623-1000-609-500-150, video.foto-film.uc-298-0-623-1000-609-500-150, .held-foto video.uc-298-0-623-1000-609-500-150 { object-position: 79% 50%; transform-origin: 79% 50%; }
 img.uc-319-0-473-1000-597-378-169, video.foto-film.uc-319-0-473-1000-597-378-169, .held-foto video.uc-319-0-473-1000-597-378-169 { object-position: 60.5% 50%; transform-origin: 60.5% 50%; }
+section.held.hh-80 { min-height: 80vh; min-height: 80svh; }
 section.held.hh-100 { min-height: 100vh; min-height: 100svh; }

@@ -64,8 +64,9 @@
     g.dataset.kolommen = String(aantal);
     g.classList.add("geschikt");
   }
-  // Rijen die van grootte veranderen (venster breder of smaller, andere rijhoogte, filter), bewegen er vloeiend heen:
-  // elke foto schuift en groeit van waar hij stond naar zijn nieuwe plek. Pas als de foto's geladen zijn, en niet bij
+  // Als jij de rijen verandert (de rijhoogte in DBM Suite, of een filterknop), schuiven de foto's vloeiend naar hun nieuwe
+  // plek. Verandert alleen de ruimte (venster breder of smaller, schuifbalk, het laden van de pagina), dan staan ze meteen
+  // goed, zonder beweging: anders schuiven foto's even over elkaar heen. Pas als de foto's geladen zijn, en niet bij
   // 'minder beweging'. Alleen foto's die in beeld zijn, bewegen.
   const rustig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let geladen = document.readyState === "complete";
@@ -75,26 +76,38 @@
     if (!geladen || rustig || !g.classList.contains("dbm-rijen") || !Element.prototype.animate) { schik(g); return; }
     const fotos = [...g.querySelectorAll(".dbm-foto:not(.verborgen)")];
     const voor = new Map(fotos.map((el) => [el, el.getBoundingClientRect()]));
+    const rijVoor = new Map(fotos.map((el) => [el, el.dataset.rij]));
     fotos.forEach((el) => el.getAnimations().forEach((a) => { if (a.id === "dbm-rij") a.cancel(); }));
     schik(g);
     fotos.forEach((el) => {
       const a = voor.get(el), b = el.getBoundingClientRect();
       if (!b.width || !b.height || (!inBeeld(a) && !inBeeld(b))) return;
-      if (!a.width) {  // net weer zichtbaar (filter): zacht verschijnen
+      // Naar een andere rij (of net weer zichtbaar door een filter): op de nieuwe plek zacht verschijnen, in plaats van
+      // dwars over de andere foto's heen te schuiven
+      if (!a.width || rijVoor.get(el) !== el.dataset.rij) {
         el.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { id: "dbm-rij", duration: 420, easing: "ease-out" });
         return;
       }
       const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return;
       el.animate([{ transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-                  { transformOrigin: "0 0", transform: "none" }], { id: "dbm-rij", duration: 520, easing: "cubic-bezier(.2, .7, .2, 1)" });
+                  { transformOrigin: "0 0", transform: "none" }], { id: "dbm-rij", duration: 420, easing: "cubic-bezier(.2, .7, .2, 1)" });
     });
   }
-  let gepland = 0;
-  const allesSchikken = () => { cancelAnimationFrame(gepland); gepland = requestAnimationFrame(() => { galerijen.forEach(schikMetBeweging); metselwerk.forEach(metsel); }); };
-  window.dbmGalerijSchikken = allesSchikken;  // DBM Suite (Bewerken): na het verschuiven van de rijhoogte
-  if ("ResizeObserver" in window) [...galerijen, ...metselwerk].forEach((g) => new ResizeObserver(allesSchikken).observe(g));
-  else window.addEventListener("resize", allesSchikken);
+  let gepland = 0, metBeweging = false;
+  const allesSchikken = (beweeg = false) => {
+    metBeweging = metBeweging || beweeg === true;
+    cancelAnimationFrame(gepland);
+    gepland = requestAnimationFrame(() => {
+      const b = metBeweging; metBeweging = false;
+      galerijen.forEach((g) => (b ? schikMetBeweging(g) : schik(g)));
+      metselwerk.forEach(metsel);
+    });
+  };
+  window.dbmGalerijSchikken = () => allesSchikken(true);  // DBM Suite (Bewerken): na het verschuiven van de rijhoogte
+  const ruimte = () => allesSchikken(false);
+  if ("ResizeObserver" in window) [...galerijen, ...metselwerk].forEach((g) => new ResizeObserver(ruimte).observe(g));
+  else window.addEventListener("resize", ruimte);
   allesSchikken();
 
   // Filterknoppen (alleen op de overzichtspagina)
@@ -107,7 +120,7 @@
     });
     document.querySelectorAll(".dbm-foto").forEach((f) => f.classList.toggle("verborgen", !!waarde && f.dataset.cat !== waarde));
     metselwerk.forEach((g) => g.classList.remove("geschikt"));
-    allesSchikken();
+    allesSchikken(true);
     try { history.replaceState(null, "", waarde ? `#${waarde}` : location.pathname); } catch (e) { /* in een frame soms niet toegestaan */ }
   }
   tabs.forEach((t) => t.addEventListener("click", () => filter(t.dataset.filter)));

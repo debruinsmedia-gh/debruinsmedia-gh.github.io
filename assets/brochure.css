@@ -1,0 +1,136 @@
+/* Brochure (A4) en folder (A5) van DBM Suite: gemaakt uit je website, precies op papierformaat. */
+@page { size: A4; margin: 0; }
+@page folder { size: A5; margin: 0; }
+* { box-sizing: border-box; }
+html { background: #6f6a64; }
+body { margin: 0; font-family: var(--letter, "DBM Montserrat", Montserrat, "Segoe UI", Arial, sans-serif); color: #1c1a17; font-size: 12pt; line-height: 1.55;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3 { font-family: "Cormorant Garamond", Garamond, "EB Garamond", Georgia, "Times New Roman", serif; font-weight: 500; margin: 0; line-height: 1.05; text-wrap: balance; }
+img { display: block; }
+.br-balk { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: center; padding: 12px 20px;
+  background: #141210; color: #f4f1ec; font-size: 14px; }
+.br-balk p { margin: 0; }
+.br-balk button { font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 6px; background: var(--wolfraam, #a2742a); color: var(--knoptekst, #000); cursor: pointer; }
+.br-pdfknop { font-weight: 600; padding: 10px 18px; border-radius: 6px; background: #f4f1ec; color: #141210; text-decoration: none; }
+.br-pdfknop[hidden] { display: none; }
+.br-pagina, .fo-pagina { position: relative; overflow: hidden; background: #fff; margin: 10mm auto; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); break-after: page; }
+.br-pagina { width: 210mm; height: 297mm; }
+.fo-pagina { width: 148mm; height: 210mm; page: folder; }
+@media print {
+  html { background: none; }
+  .br-balk { display: none; }
+  .br-pagina, .fo-pagina { margin: 0; box-shadow: none; }
+}
+.br-donker { background: #141210; color: #f4f1ec; }
+.br-binnen { padding: 17mm 15mm 0; }
+.br-label { margin: 0 0 3mm; font-size: 10pt; font-weight: 600; display: flex; align-items: center; gap: 3mm; }
+.br-label::before { content: ""; width: 7mm; height: 0.6mm; background: var(--wolfraam, #a2742a); }
+.br-pagina h2 { font-size: 30pt; margin-bottom: 4mm; }
+.br-inleiding { margin: 0 0 6mm; font-size: 12.5pt; max-width: 150mm; color: inherit; opacity: .9; }
+.br-voet { position: absolute; left: 15mm; right: 15mm; bottom: 10mm; margin: 0; display: flex; justify-content: space-between; font-size: 9pt; color: #5c5650; }
+.br-donker .br-voet { color: #a39b90; }
+.br-streep { width: 17mm; height: 0.8mm; background: var(--wolfraam, #a2742a); }
+/* voorkant */
+.br-voorkant-foto { position: absolute; inset: 0 0 auto 0; width: 100%; height: 215mm; object-fit: cover; object-position: 50% 40%; }
+.br-logo-wit { position: absolute; left: 15mm; top: 14mm; width: 80mm; height: auto; }
+.br-voorkant-band { position: absolute; left: 0; right: 0; bottom: 0; height: 82mm; padding: 11mm 15mm 12mm; display: flex; flex-direction: column; justify-content: space-between; }
+.br-voorkant h1 { font-size: 40pt; max-width: 160mm; }
+.br-voorkant-onder { margin: 0; display: flex; justify-content: space-between; border-top: 1px solid #3a3530; padding-top: 4mm; font-size: 11pt; color: #d8d2c8; }
+/* welkom */
+.br-twee { display: flex; gap: 10mm; align-items: flex-start; }
+.br-tekst { flex: 1; font-size: 12pt; }
+.br-tekst p { margin: 0 0 3.5mm; }
+.br-portret { width: 68mm; height: 92mm; object-fit: cover; object-position: 50% 30%; flex: none; }
+.br-band { position: absolute; left: 0; right: 0; bottom: 0; height: 118mm; padding: 11mm 15mm 0; background: var(--doek, #e4e4e1); }
+.br-band h3 { font-size: 24pt; margin-bottom: 7mm; }
+.br-stappen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7mm 10mm; }
+.br-stap { display: flex; gap: 4mm; }
+.br-stap > span { font-family: "Cormorant Garamond", Georgia, serif; font-size: 28pt; line-height: .9; color: var(--wolfraam, #a2742a); width: 7mm; flex: none; }
+.br-stap p { margin: 0; font-size: 10.5pt; line-height: 1.45; color: #3d3833; }
+.br-stap .br-stap-kop { font-size: 11.5pt; font-weight: 600; color: #1c1a17; margin-bottom: 1.5mm; }
+/* diensten */
+.br-diensten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7mm 9mm; margin-top: 4mm; }
+.br-dienst img { width: 100%; height: 50mm; object-fit: cover; margin-bottom: 3mm; }
+.br-dienst h3 { font-size: 17pt; margin-bottom: 1.5mm; }
+.br-dienst p { margin: 0; font-size: 10.5pt; line-height: 1.45; color: #3d3833; }
+/* pakketten */
+.br-strookfoto { width: 100%; height: 88mm; object-fit: cover; object-position: 50% 40%; }
+.br-strookfoto + .br-binnen { padding-top: 11mm; }
+.br-pakketlijst { display: flex; flex-direction: column; }
+.br-pakket { border-top: 1px solid #cfcbc4; padding: 4mm 0 4.5mm; break-inside: avoid; }
+.br-pakket:last-child { border-bottom: 1px solid #cfcbc4; }
+.br-pakket-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin-bottom: 2mm; }
+.br-pakket-naam { margin: 0; font-size: 12pt; font-weight: 600; }
+.br-pakket-naam span { font-size: 9pt; font-weight: 600; margin-left: 2mm; padding: 0.5mm 2mm; background: var(--doek, #e4e4e1); }
+.br-prijs { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 20pt; font-weight: 600; line-height: 1; color: var(--wolfraam-donker, #926826); white-space: nowrap; }
+.br-pakket ul { margin: 0; padding-left: 5mm; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1mm 7mm; font-size: 10.5pt; line-height: 1.4; color: #3d3833; }
+.br-extra { margin: 2mm 0 0; font-size: 10pt; color: #3d3833; }
+/* achterkant */
+.br-achterkant .br-binnen { padding-top: 12mm; }
+.br-achterkant h2 { font-size: 32pt; }
+.br-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm 9mm; margin-top: 8mm; padding-top: 6mm; border-top: 1px solid #4a443d; }
+.br-contact p { margin: 0; font-size: 12.5pt; font-weight: 500; }
+.br-contact .br-klein { font-size: 9.5pt; font-weight: 400; color: #a39b90; margin-bottom: 1mm; }
+.br-achter-onder { position: absolute; left: 15mm; right: 15mm; bottom: 11mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9pt; color: #a39b90; }
+.br-achter-onder img { width: 62mm; height: auto; }
+/* folder */
+.fo-foto { width: 100%; height: 110mm; object-fit: cover; object-position: 50% 45%; }
+.fo-band { position: absolute; left: 0; right: 0; bottom: 0; height: 100mm; padding: 9mm 11mm 10mm; display: flex; flex-direction: column; }
+.fo-band h1 { font-size: 34pt; margin-bottom: 4mm; }
+.fo-band p { margin: 0; font-size: 10.5pt; color: #d8d2c8; }
+.fo-onder { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10pt; font-weight: 500; }
+.fo-onder img { width: 56mm; height: auto; }
+.fo-achterkant { padding: 11mm 11mm 0; }
+.fo-logo { width: 62mm; height: auto; margin-bottom: 8mm; }
+.fo-achterkant h2 { font-size: 24pt; margin-bottom: 3mm; }
+.fo-rij { display: flex; justify-content: space-between; gap: 5mm; padding: 2.6mm 0; border-top: 1px solid #cfcbc4; font-size: 10.5pt; }
+.fo-rij:last-child { border-bottom: 1px solid #cfcbc4; }
+.fo-rij strong { font-weight: 600; }
+.fo-klein { margin: 3mm 0 0; font-size: 8.5pt; color: #5c5650; }
+.fo-contact { position: absolute; left: 0; right: 0; bottom: 0; padding: 7mm 11mm 9mm; background: var(--doek, #e4e4e1); }
+.fo-contact h3 { font-size: 18pt; }
+.fo-contact .br-contact { margin-top: 4mm; padding-top: 0; border: 0; gap: 3mm 6mm; }
+.fo-contact .br-contact p { font-size: 9.5pt; }
+.fo-contact .br-contact .br-klein { color: #5c5650; font-size: 8pt; }
+/* brochure per dienst */
+.br-label-licht { color: #f4f1ec; }
+.br-voorkant-band .br-label { margin-bottom: 2mm; }
+.br-kolommen { column-count: 2; column-gap: 9mm; font-size: 11pt; }
+.br-kolommen h3 { font-size: 16pt; margin: 0 0 2mm; break-after: avoid; }
+.br-kolommen p, .br-kolommen ul { margin: 0 0 3mm; }
+.br-kolommen ul { padding-left: 5mm; }
+.br-fotorij { position: absolute; left: 15mm; right: 15mm; bottom: 22mm; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; }
+.br-fotorij img { width: 100%; height: 62mm; object-fit: cover; }
+.br-vragen { display: flex; flex-direction: column; gap: 6mm; margin-top: 4mm; }
+.br-vraag h3 { font-size: 15pt; margin-bottom: 1.5mm; }
+.br-vraag p { margin: 0; font-size: 11pt; color: #3d3833; }
+.br-pagina a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* (4.12) Weggelaten pagina's en lege fotoplekken: niet te zien en niet in de PDF; in Brochure bewerken (DBM Suite) wel */
+[data-br-weg] { display: none !important; }
+.br-fotoleeg { display: none; }
+html.br-bewerken [data-br-weg] { display: block !important; opacity: .38; }
+html.br-bewerken .br-fotoleeg { display: block; min-height: 30mm; background: repeating-linear-gradient(135deg, rgba(31, 85, 144, .12) 0 10px, rgba(31, 85, 144, .05) 10px 20px);
+  outline: 2px dashed rgba(31, 85, 144, .6); outline-offset: -2px; }
+html.br-bewerken .br-dienst .br-fotoleeg, html.br-bewerken .br-fotorij .br-fotoleeg { aspect-ratio: 4 / 3; min-height: 0; }
+html.br-bewerken [data-br]:hover, html.br-bewerken [data-br-foto]:hover { outline: 2px dashed #3b82c4; outline-offset: 2px; }
+html.br-bewerken [data-br] { cursor: text; }
+html.br-bewerken [data-br-foto] { cursor: pointer; }
+html.br-bewerken [data-br][contenteditable] { outline: 2px solid #3b82c4; outline-offset: 2px; }
+html.br-bewerken [data-br-website] { cursor: help; }
+html.br-bewerken .br-pagina, html.br-bewerken .fo-pagina { position: relative; }
+.brb-paginabalk { position: absolute; top: 4mm; right: 4mm; z-index: 20; display: flex; gap: 6px; font: 600 12px/1 system-ui, sans-serif; }
+.brb-paginabalk button { border: 0; border-radius: 999px; padding: 7px 12px; background: rgba(20, 18, 16, .82); color: #fff; cursor: pointer; font: inherit; }
+.brb-paginabalk button:hover { background: #141210; }
+.brb-weglabel { position: absolute; inset: 0; z-index: 19; display: grid; place-items: center; font: 600 16px system-ui, sans-serif; color: #141210;
+  pointer-events: none; }
+.brb-terug { position: absolute; z-index: 30; border: 0; border-radius: 999px; padding: 6px 11px; background: #141210; color: #fff;
+  font: 600 12px system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+
+/* (4.13) Je eigen ontwerp uit DBM Suite: een pagina met de knop naar de PDF */
+.br-download { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.br-download-vak { width: min(520px, 100%); background: #fff; border-radius: 10px; padding: 40px 36px; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+.br-download-vak h1 { font-size: 34pt; margin: 0 0 12px; }
+.br-download-vak > p { margin: 0 0 22px; color: #4a4540; }
+.br-download-vak .br-pdfknop { display: inline-block; background: #141210; color: #f4f1ec; }
+.br-download-vak .br-download-klein { margin: 22px 0 0; font-size: 13px; }

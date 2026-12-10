@@ -243,7 +243,7 @@
         tarieven: inst.tarieven || {}, labels: inst.labels || {}, pakketten: inst.pakketten, pakketteksten: inst.pakketteksten || {},
         regime: p.regime, standaard_tarief: Number(p.standaard_tarief || 21), websitepakketten: inst.websitepakketten || [],
         klanten: st.klanten.filter((k) => !k.gearchiveerd).map((k) => ({ id: k.uuid, naam: k.naam, contactpersoon: k.contactpersoon || "",
-          email: k.email || "", telefoon: k.telefoon || "", adres: k.adres || "" })).sort((a, b) => a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" })),
+          email: k.email || "", telefoon: k.telefoon || "", adres: k.adres || "", kvk: k.kvk || "", btw_nummer: k.btw_nummer || "" })).sort((a, b) => a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" })),
         bedrijf: { naam: (inst.bedrijf || {}).bedrijfsnaam || "De Bruins Media" },
         mail: { afzender: (inst.mail || {}).afzender || "", ingesteld: true, gmail: true },
         teller: { nieuwe_aanvragen: 0, laatste: 0, concepten: st.overzicht.documenten.filter((x) => !x.nummer).length },
@@ -277,7 +277,7 @@
       const d = await doc(st, uuid);
       const k = st.klanten.find((x) => x.uuid === d.klant);
       return { ...d, id: d.uuid, klant: k ? { id: k.uuid, naam: k.naam, contactpersoon: k.contactpersoon || "", email: k.email || "",
-        telefoon: k.telefoon || "", adres: k.adres || "" } : null, regels: (d.regels || []).map((r) => ({ omschrijving: r.omschrijving, aantal: r.aantal, prijs_cent: r.prijs_cent })) };
+        telefoon: k.telefoon || "", adres: k.adres || "", kvk: k.kvk || "", btw_nummer: k.btw_nummer || "" } : null, regels: (d.regels || []).map((r) => ({ omschrijving: r.omschrijving, aantal: r.aantal, prijs_cent: r.prijs_cent })) };
     }
     async function conceptBewaar(uuid, b) {
       return transactie(async (st) => {
@@ -288,10 +288,11 @@
           if (!k) {
             k = { uuid: nieuweUuid(), naam: String(b.klant.naam).trim().slice(0, 300), contactpersoon: (b.klant.contactpersoon || "").trim() || null,
               adres: (b.klant.adres || "").trim() || null, email: (b.klant.email || "").trim() || null, telefoon: (b.klant.telefoon || "").trim() || null,
-              kvk: null, btw_nummer: null, notities: null, bron: "telefoon", gearchiveerd: 0 };
+              kvk: (b.klant.kvk || "").trim().slice(0, 300) || null, btw_nummer: (b.klant.btw_nummer || "").trim().slice(0, 300) || null,
+              notities: null, bron: "telefoon", gearchiveerd: 0 };
             klanten.push(k); nieuw = true; klantenAnders = true;
           } else {
-            for (const v of ["contactpersoon", "email", "telefoon", "adres"]) {
+            for (const v of ["contactpersoon", "email", "telefoon", "adres", "kvk", "btw_nummer"]) {  // (2.0.3) ook KvK en btw-nummer
               const w = String(b.klant[v] || "").trim();
               if (w && !k[v]) { k[v] = w.slice(0, 300); klantenAnders = true; }
             }
