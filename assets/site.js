@@ -279,14 +279,16 @@ var dbmOntwerpOpslag = (function () {
     return gekozen;
   }
   function stapOmlaag(v, bronnen, huidig) {  // twee keer haperen binnen 20 seconden: een versie lager, op dezelfde seconde
-    var haperingen = [];
+    var haperingen = [], naWissel = true;  // (4.23.9) het laden na het begin of na een wissel telt niet als haperen
+    v.addEventListener("playing", function () { naWissel = false; });
     v.addEventListener("waiting", function () {
+      if (naWissel || v.seeking) return;
       var nu = Date.now();
       haperingen = haperingen.filter(function (t) { return nu - t < 20000; }); haperingen.push(nu);
       if (haperingen.length < 2 || !v.parentNode) return;
       var lager = bronnen.filter(function (b) { return b.h < huidig.h; })[0];
       if (!lager) return;
-      haperingen = []; huidig = lager;
+      haperingen = []; huidig = lager; naWissel = true;
       try { sessionStorage.setItem("dbm-film-kbps", String(Math.round((lager.kbps || 1000) * 1.2))); } catch (x) { /* */ }
       var t = v.currentTime;
       v.setAttribute("data-kwaliteit", lager.h + "p"); v.src = lager.src;
@@ -807,7 +809,10 @@ var dbmOntwerpOpslag = (function () {
    de plek van een foto). Klik erop: de film gaat groot verder, met geluid, op dezelfde seconde. Dan kiest de site de beste
    kwaliteit die het scherm nodig heeft en de verbinding aankan (gemeten tijdens het laden: lukt het snel, dan een stap omhoog,
    tot 4K als die er is), en een stap omlaag als het hapert. Wie 'minder beweging' of databesparen aan heeft, ziet eerst de
-   voorbeeldfoto met een afspeelknop. */
+   voorbeeldfoto met een afspeelknop.
+   (4.23.9) Rustiger wisselen: elke wissel van versie gooit de buffer weg. Daarom telt een hapering door een wissel of een
+   sprong niet meer mee, gaat hij hooguit één keer een stap omhoog (alleen als de gemeten snelheid ruim genoeg is en de buffer
+   ver vooruit is), na een stap omlaag nooit meer omhoog, en op een telefoon nooit naar 4K. */
 (function () {
   var films = document.querySelectorAll(".eigenfilm[data-bronnen]");
   var fotoFilms = document.querySelectorAll("video.foto-film[data-bronnen]");
@@ -819,10 +824,13 @@ var dbmOntwerpOpslag = (function () {
   var weinigBeweging = !/[?&]beweging=1(&|$)/.test(zoek) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var stil = (weinigBeweging || !!verbinding.saveData) && !inDBMSuite;  // geen bewegend beeld vanzelf
   var gemeten = 0;  // kbps die we zelf zagen tijdens het laden (beter dan de schatting van de browser, die stopt bij 10 Mbps)
+  // (4.23.9) een telefoon (aanraakscherm, smal scherm): geen 4K, ook niet liggend
+  var telefoon = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) && Math.min(screen.width || 0, screen.height || 0) < 600;
+  function bewaarMeting() { try { sessionStorage.setItem("dbm-film-kbps", String(Math.round(gemeten))); } catch (e) { /* */ } }
   function lees(el) { try { return JSON.parse(el.getAttribute("data-bronnen")) || []; } catch (e) { return []; } }
   function mbps() { return gemeten / 1000; }  // (4.11.3) alleen wat de site zelf mat; zonder meting tot 1080p
   // Welke versie past: hoeveel beeldlijnen het vak nodig heeft (met scherpe schermen), en wat de verbinding aankan
-  function kiesVersie(bronnen, breedte, hoogte, maxH, scherpst) {
+  function kiesVersie(bronnen, breedte, hoogte, maxH, scherpst, marge) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var fb = bronnen.fb || 16, fh = bronnen.fh || 9;
     var nodig = Math.min(fb, fh) * Math.min(breedte / fb, hoogte / fh) * dpr;  // passend (contain)
@@ -830,12 +838,12 @@ var dbmOntwerpOpslag = (function () {
     if (!lijst.length) lijst = [bronnen[bronnen.length - 1]];
     var m = mbps(), zuinig = verbinding.saveData || /(^|-)2g$/.test(verbinding.effectiveType || "");
     if (zuinig) return lijst[lijst.length - 1];
-    var past = m ? lijst.filter(function (b) { return !b.kbps || b.kbps * 1.5 <= m * 1000; }) : lijst.filter(function (b) { return b.h <= 1080; });
+    var past = m ? lijst.filter(function (b) { return !b.kbps || b.kbps * (marge || 1.5) <= m * 1000; }) : lijst.filter(function (b) { return b.h <= 1080; });
     if (!past.length) past = [lijst[lijst.length - 1]];
     var gekozen = past[0];  // de beste die de verbinding aankan, maar niet scherper dan nodig
     // (4.11.3) groot bekijken op een computer of tablet: zo scherp als de verbinding aankan, ook bij een staande film op een
     // liggend scherm. 4K oogt ook op een Full HD-scherm rustiger (meer beeldinformatie, minder samengedrukt).
-    if (scherpst && window.innerWidth > 700) return gekozen;
+    if (scherpst && window.innerWidth > 700 && !telefoon) return gekozen;
     for (var i = 0; i < past.length; i++) if (past[i].h >= nodig * 0.85) gekozen = past[i];
     return gekozen;
   }
@@ -850,10 +858,10 @@ var dbmOntwerpOpslag = (function () {
       var dt = (performance.now() - t0) / 1000, b = 0;
       for (var i = 0; i < video.buffered.length; i++) b += video.buffered.end(i) - video.buffered.start(i);
       var heel = video.duration && b >= video.duration - 0.15;
-      if (b > 0 && (dt > 0.6 || (heel && dt > 0.15))) {  // in een flits helemaal binnen: uit de cache, dat zegt niets over je internet
+      if (b > 0 && (dt > 1.5 || (heel && dt > 0.15))) {  // in een flits helemaal binnen: uit de cache, dat zegt niets over je internet
         var kbps = b * bron.kbps / Math.max(dt, 0.05);
         gemeten = Math.max(gemeten, kbps);  // films die tegelijk laden delen de verbinding: de beste meting telt
-        try { sessionStorage.setItem("dbm-film-kbps", String(Math.round(gemeten))); } catch (e) { /* */ }
+        bewaarMeting();
       }
       if (heel) klaar = true;
     }
@@ -861,9 +869,16 @@ var dbmOntwerpOpslag = (function () {
     return function () { video.removeEventListener("progress", voortgang); };
   }
   function speel(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-  function wissel(video, bron, tijd, opnieuwSpelen) {  // een andere versie, op dezelfde seconde
+  function wissel(video, bron, tijd, opnieuwSpelen) {  // een andere versie, op dezelfde seconde (de buffer begint opnieuw)
+    video.dbmWissel = Date.now(); video.dbmNaWissel = true;
     video.src = bron.src;
     video.addEventListener("loadedmetadata", function () { try { video.currentTime = tijd; } catch (e) { /* */ } if (opnieuwSpelen) speel(video); }, { once: true });
+  }
+
+  // (4.23.9) Een echte hapering: tijdens het kijken, niet doordat de speler net van versie wisselde of jij ergens heen sprong
+  function volgSpelen(video) { video.addEventListener("playing", function () { video.dbmNaWissel = false; }); }
+  function echteHapering(video) {
+    return !video.seeking && !video.dbmNaWissel && Date.now() - (video.dbmWissel || 0) > 4000;
   }
 
   /* ---------- groot bekijken, met geluid ---------- */
@@ -877,7 +892,10 @@ var dbmOntwerpOpslag = (function () {
       '<select class="filmgroot-keuze" aria-label="Kwaliteit van de film"></select></div>';
     document.body.appendChild(d);
     var video = d.querySelector("video"), label = d.querySelector(".filmgroot-kwaliteit"), keuze = d.querySelector(".filmgroot-keuze");
-    var huidig = kiesVersie(bronnen, window.innerWidth, window.innerHeight, 2160, true), haperingen = [], gestopt = false, handmatig = false;
+    var maxGroot = telefoon ? 1080 : 2160;
+    var huidig = kiesVersie(bronnen, window.innerWidth, window.innerHeight, maxGroot, true), haperingen = [], gestopt = false, handmatig = false;
+    var omhoogGedaan = false, omlaagGedaan = false, geopend = Date.now();
+    volgSpelen(video);
     if (poster) video.poster = poster;
     video.muted = false;
     function naam(b) { return b.h >= 2160 ? "4K" : b.h + "p"; }
@@ -892,7 +910,7 @@ var dbmOntwerpOpslag = (function () {
     toon();
     keuze.addEventListener("change", function () {
       handmatig = keuze.value !== "auto";
-      var b = handmatig ? bronnen.filter(function (x) { return String(x.h) === keuze.value; })[0] : kiesVersie(bronnen, window.innerWidth, window.innerHeight, 2160, true);
+      var b = handmatig ? bronnen.filter(function (x) { return String(x.h) === keuze.value; })[0] : kiesVersie(bronnen, window.innerWidth, window.innerHeight, maxGroot, true);
       if (b && b.h !== huidig.h) { if (stopMeten) stopMeten(); huidig = b; stopMeten = meet(video, huidig); wissel(video, huidig, video.currentTime, !video.paused); }
       toon();
     });
@@ -900,22 +918,31 @@ var dbmOntwerpOpslag = (function () {
     video.src = huidig.src;
     video.addEventListener("loadedmetadata", function () { if (tijd > 0.2) try { video.currentTime = tijd; } catch (e) { /* */ } }, { once: true });
     speel(video);
-    // na een paar seconden: kan het een stap beter?
+    // (4.23.9) Een stap omhoog: hooguit één keer, nooit na een stap omlaag, pas na 10 seconden rustig kijken, als de gemeten
+    // snelheid twee keer de nieuwe versie aankan en de buffer ruim vooruit is. Een wissel gooit de buffer weg; dat moet het waard zijn.
     var omhoog = setInterval(function () {
-      if (gestopt || video.paused || handmatig) return;
-      var beter = kiesVersie(bronnen, window.innerWidth, window.innerHeight, 2160, true);
-      if (beter.h <= huidig.h && !gemeten && window.innerWidth > 700 && video.buffered.length) {
-        var eind = video.buffered.end(video.buffered.length - 1), hoger = bronnen.filter(function (b) { return b.h > huidig.h; }).pop();
-        if (hoger && (eind - video.currentTime > 8 || (video.duration && eind >= video.duration - 0.2))) beter = hoger;
-      }
-      if (beter.h > huidig.h) { if (stopMeten) stopMeten(); huidig = beter; stopMeten = meet(video, huidig); wissel(video, huidig, video.currentTime, true); toon(); }
+      if (gestopt || video.paused || handmatig || omhoogGedaan || omlaagGedaan || video.dbmNaWissel) return;
+      if (Date.now() - Math.max(geopend, video.dbmWissel || 0) < 10000 || !video.buffered.length) return;
+      var beter = kiesVersie(bronnen, window.innerWidth, window.innerHeight, maxGroot, true, 2);
+      if (beter.h <= huidig.h) return;
+      var eind = video.buffered.end(video.buffered.length - 1);
+      if (eind - video.currentTime < 15 && !(video.duration && eind >= video.duration - 0.2)) return;
+      omhoogGedaan = true;
+      if (stopMeten) stopMeten();
+      huidig = beter; stopMeten = meet(video, huidig); wissel(video, huidig, video.currentTime, true); toon();
     }, 2500);
     video.addEventListener("waiting", function () {
+      if (handmatig || !echteHapering(video)) return;
       var nu = Date.now();
       haperingen = haperingen.filter(function (t) { return nu - t < 20000; }); haperingen.push(nu);
-      if (haperingen.length >= 2 && !handmatig) {
+      if (haperingen.length >= 2) {  // twee keer echt haperen binnen 20 seconden: een stap lager, en daarna niet meer omhoog
         var lager = bronnen.filter(function (b) { return b.h < huidig.h; })[0];
-        if (lager) { haperingen = []; gemeten = lager.kbps * 1.2; huidig = lager; wissel(video, huidig, video.currentTime, true); toon(); }
+        if (lager) {
+          haperingen = []; omlaagGedaan = true;
+          if (stopMeten) stopMeten();
+          stopMeten = null; gemeten = Math.min(gemeten || Infinity, lager.kbps * 1.2); bewaarMeting();
+          huidig = lager; wissel(video, huidig, video.currentTime, true); toon();
+        }
       }
     });
     function sluit() {
@@ -965,21 +992,27 @@ var dbmOntwerpOpslag = (function () {
     geluid.innerHTML = '<span aria-hidden="true"></span>' + (stil ? "Afspelen" : "Met geluid");
     geluid.setAttribute("aria-label", (stil ? "Film afspelen: " : "Groot bekijken met geluid: ") + (video.getAttribute("aria-label") || "film"));
     fig.appendChild(geluid);
-    var huidig = null, haperingen = [];
+    var huidig = null, haperingen = [], stopMeten = null;
+    volgSpelen(video);
     video.dbmStart = function () {
       huidig = kiesVersie(bronnen, fig.clientWidth || 800, fig.clientHeight || 450, 1080);
       video.preload = "auto"; video.src = huidig.src;
+      video.dbmWissel = Date.now(); video.dbmNaWissel = true;
       if (start > 0.05) video.addEventListener("loadedmetadata", function () { try { video.currentTime = start; } catch (e) { /* */ } }, { once: true });
-      meet(video, huidig);
+      stopMeten = meet(video, huidig);
       speel(video);
     };
-    video.addEventListener("waiting", function () {  // twee keer haperen binnen 20 seconden: een stap lager
-      if (!huidig) return;
+    video.addEventListener("waiting", function () {  // twee keer echt haperen binnen 20 seconden: een stap lager
+      if (!huidig || !echteHapering(video)) return;
       var nu = Date.now();
       haperingen = haperingen.filter(function (t) { return nu - t < 20000; }); haperingen.push(nu);
       if (haperingen.length < 2) return;
       var lager = bronnen.filter(function (b) { return b.h < huidig.h; })[0];
-      if (lager) { haperingen = []; gemeten = Math.min(gemeten || Infinity, lager.kbps * 1.2); huidig = lager; wissel(video, huidig, video.currentTime, !video.paused); }
+      if (lager) {
+        haperingen = []; if (stopMeten) stopMeten(); stopMeten = null;
+        gemeten = Math.min(gemeten || Infinity, lager.kbps * 1.2); bewaarMeting();
+        huidig = lager; wissel(video, huidig, video.currentTime, !video.paused);
+      }
     });
     var open = function (e) {
       if (inBewerkstand) return;

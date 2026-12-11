@@ -280,7 +280,10 @@
         telefoon: k.telefoon || "", adres: k.adres || "", kvk: k.kvk || "", btw_nummer: k.btw_nummer || "" } : null, regels: (d.regels || []).map((r) => ({ omschrijving: r.omschrijving, aantal: r.aantal, prijs_cent: r.prijs_cent })) };
     }
     async function conceptBewaar(uuid, b) {
-      return transactie(async (st) => {
+      return transactie((st) => conceptWijz(st, uuid, b), uuid ? "Concept bijgewerkt (telefoon)" : "Nieuw concept (telefoon)");
+    }
+    async function conceptWijz(st, uuid, b) {
+      {
         const klanten = st.klanten.map((k) => ({ ...k }));
         let klantUuid, nieuw = false, klantenAnders = false;
         if (b.klant && String(b.klant.naam || "").trim()) {
@@ -314,7 +317,7 @@
         const wijz = { [docPad(d.uuid)]: dump(d), "overzicht.json": overzichtMet(st, [d], klanten) };
         if (klantenAnders) wijz["klanten.json"] = dump([...klanten].sort((a, c) => (a.uuid < c.uuid ? -1 : 1)));
         return { wijz, resultaat: { id: d.uuid, klant_id: klantUuid || d.klant, nieuwe_klant: nieuw } };
-      }, uuid ? "Concept bijgewerkt (telefoon)" : "Nieuw concept (telefoon)");
+      }
     }
     async function conceptWeg(uuid) {
       return transactie(async (st) => {
@@ -447,6 +450,171 @@
       return false;
     }
 
+    // -- (2.0.4) Aanvragen zonder computer --------------------------------------------------------------------------
+    // De aanvragen zelf komen uit je Google Sheet (het script van je offerteformulier, met de sleutel die DBM Suite
+    // meegaf). Wat je ermee deed staat in je repository, zonder persoonsgegevens: aanvragen.json (de computer) en
+    // aanvragen-telefoon.json (deze app). Je computer neemt dat over zodra hij weer aan staat.
+    const AV = cfg.aanvragen && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(cfg.aanvragen.url || ""))
+      && /^[A-Za-z0-9_-]{16,100}$/.test(String(cfg.aanvragen.sleutel || "")) ? cfg.aanvragen : null;
+    const AV_TEL = "aanvragen-telefoon.json";
+    let avRijen = null, avTijd = 0;
+    function lokaleTijd(iso) {
+      const d = new Date(String(iso || ""));
+      if (Number.isNaN(d.getTime())) return String(iso || "").slice(0, 16);
+      return `${d.getFullYear()}-${twee(d.getMonth() + 1)}-${twee(d.getDate())} ${twee(d.getHours())}:${twee(d.getMinutes())}`;
+    }
+    async function uitSheet(vers = false) {
+      if (!AV) throw new Error("Aanvragen zonder computer werken pas als je de app één keer opent terwijl je computer aan staat (met DBM Suite 4.24 of nieuwer).");
+      if (!vers && avRijen && Date.now() - avTijd < 20000) return avRijen;
+      const rijen = [];
+      let na = 0;
+      for (let pagina = 0; pagina < 25; pagina++) {  // het script geeft er 200 per keer
+        let d;
+        try {
+          const r = await fetch(`${AV.url}?actie=lijst&sleutel=${encodeURIComponent(AV.sleutel)}&na=${na}`, { cache: "no-store", credentials: "omit" });
+          d = await r.json();
+        } catch { throw new Error("Je aanvragen in Google zijn nu niet bereikbaar. Heb je internet?"); }
+        if (!d || !d.ok) throw new Error(d && d.fout === "sleutel" ? "De sleutel van je offerteformulier klopt niet meer. Open de app één keer terwijl je computer aan staat."
+          : "Je aanvragen in Google gaven een fout. Probeer het zo nog eens.");
+        const deel = (d.rijen || []).filter((x) => x && Number.isFinite(Number(x.id)));
+        rijen.push(...deel);
+        if (deel.length < 200) break;
+        na = Math.max(...deel.map((x) => Number(x.id)));
+      }
+      avRijen = rijen; avTijd = Date.now();
+      return rijen;
+    }
+    const isGalerij = (velden) => velden.some((v) => v && v.id === "_galerij");  // favorieten uit een klantgalerij: geen aanvraag
+    function koppelingen(velden) {
+      const k = {};
+      for (const v of velden) if (v && v.koppeling && !(v.koppeling in k)) k[v.koppeling] = String(v.waarde ?? "");
+      return k;
+    }
+    async function aanvraagStanden(st) {
+      const comp = ((await json(st, "aanvragen.json", {})) || {}).aanvragen || {};
+      const tel = ((await json(st, AV_TEL, {})) || {}).aanvragen || {};
+      return { comp, tel };
+    }
+    function aanvraagStand(id, st, standen) {
+      const c = standen.comp[id] || {}, t = standen.tel[id] || {};
+      let doc = t.document_uuid || c.document_uuid || null;
+      if (doc && !st.boom.has(docPad(doc))) doc = null;  // een concept dat is weggegooid
+      const regel = doc ? st.overzicht.documenten.find((x) => x.uuid === doc) : null;
+      const status = doc ? "behandeld" : t.status === "behandeld" ? "behandeld" : c.status || "nieuw";
+      return { doc, status, nummer: (regel && regel.nummer) || null };
+    }
+    async function aanvragenLijst() {
+      const [rijen, st] = await Promise.all([uitSheet(true), laad(true)]);
+      const standen = await aanvraagStanden(st);
+      const uit = [];
+      for (const r of rijen) {
+        const velden = (r.velden || []).filter((v) => v && typeof v === "object");
+        if (isGalerij(velden)) continue;
+        const k = koppelingen(velden), id = Number(r.id), s = aanvraagStand(id, st, standen);
+        uit.push({ id, ontvangen: lokaleTijd(r.ontvangen), status: s.status, document_id: s.doc, document_uuid: s.doc, nummer: s.nummer,
+          naam: k.naam || k.bedrijf || k.organisatie || k.email || "(geen naam)", organisatie: k.bedrijf || k.organisatie || "",
+          email: k.email || "", telefoon: k.telefoon || "", dienst: k.dienst || "", datum: k.datum || "", locatie: k.locatie || "", pakket: k.pakket || "",
+          // het photobooth-ontwerp zie je in DBM Suite op je computer; hier geen nummer of code
+          velden: velden.filter((v) => v.id !== "ontwerp_bestand").map((v) => ({ label: String(v.label || v.id || ""),
+            waarde: String(v.waarde ?? "").replace(/\s*\[ontwerp:[A-Za-z0-9_-]+\]/g, "") })) });
+      }
+      uit.sort((a, b) => String(b.ontvangen).localeCompare(String(a.ontvangen)) || b.id - a.id);
+      return { aanvragen: uit.slice(0, 60), zonder_computer: true };
+    }
+    async function aanvragenTeller() {
+      const { aanvragen } = await aanvragenLijst();
+      const nieuw = aanvragen.filter((a) => a.status === "nieuw");
+      return { nieuwe_aanvragen: nieuw.length, laatste: nieuw.length ? Math.max(...nieuw.map((a) => a.id)) : 0, concepten: 0 };
+    }
+    function zetTel(st, id, wijziging) {
+      return json(st, AV_TEL, {}).then((data) => {
+        const lijst = { ...((data || {}).aanvragen || {}) };
+        lijst[String(id)] = { ...(lijst[String(id)] || {}), ...wijziging, moment: nu() };
+        return dump({ formaat: 1, aanvragen: lijst });
+      });
+    }
+    async function aanvraagStatus(id, status) {
+      if (!["nieuw", "behandeld"].includes(status)) throw new Error("Onbekende status.");
+      return transactie(async (st) => ({ wijz: { [AV_TEL]: await zetTel(st, id, { status }) }, resultaat: { ok: true } }), "Aanvraag bijgewerkt (telefoon)");
+    }
+    // Het pakket uit de aanvraag zoals het op je website staat (zoals aanvragen.gekozen_pakket op je computer)
+    function gekozenPakket(inst, dienst, pakket) {
+      pakket = String(pakket || "").split(/\s+/).filter(Boolean).join(" ");
+      if (!pakket || ["weet ik nog niet", "nog niet", "geen"].includes(pakket.toLowerCase())) return null;
+      const diensten = inst.websitepakketten || [];
+      const eerst = diensten.filter((d) => dienst && String(d.optie || "").toLowerCase() === String(dienst).trim().toLowerCase());
+      for (const d of [...eerst, ...diensten.filter((x) => !eerst.includes(x))]) {
+        const pk = (d.pakketten || []).find((x) => String(x.naam || "").trim().toLowerCase() === pakket.toLowerCase());
+        if (pk) return { naam: pk.naam, dienst: d.naam, prijs: pk.prijs || "", prijs_cent: pk.prijs_cent || 0, vanaf: /vanaf/i.test(pk.prijs || "") };
+      }
+      return null;
+    }
+    async function aanvraagOfferte(id) {
+      const rijen = await uitSheet(false);
+      const r = rijen.find((x) => Number(x.id) === Number(id));
+      if (!r) throw new Error("Deze aanvraag staat niet (meer) in je Google Sheet.");
+      const velden = (r.velden || []).filter((v) => v && typeof v === "object");
+      const k = koppelingen(velden);
+      return transactie(async (st) => {
+        const s = aanvraagStand(Number(id), st, await aanvraagStanden(st));
+        if (s.doc) return { wijz: {}, resultaat: { uuid: s.doc, id: s.doc } };  // er is al een offerte
+        const inst = st.inst || {};
+        const bedrijf = k.bedrijf || k.organisatie;
+        const adres = [k.adres, k.postcode].map((x) => String(x || "").trim()).filter(Boolean).join("\n");
+        let notitie = `Aanvraag via je website op ${lokaleTijd(r.ontvangen)}:\n` + velden.filter((v) => v.id !== "ontwerp_bestand")
+          .map((v) => `${v.label || v.id}: ${v.waarde}`).join("\n");
+        notitie = notitie.replace(/\s*\[ontwerp:[A-Za-z0-9_-]+\]/g, " (ontwerp: open het bij Aanvragen op je computer)");
+        const dienst = String(k.dienst || "").toLowerCase();
+        let aanbod = null;
+        for (const [p, t] of Object.entries(inst.pakketteksten || {})) {
+          if (p && dienst && (dienst.includes(p.toLowerCase()) || p.toLowerCase().includes(dienst.split(" ")[0]))) { aanbod = t; break; }
+        }
+        let regel = { omschrijving: "", aantal: 1, prijs_cent: 0 };
+        const pk = gekozenPakket(inst, k.dienst, k.pakket);
+        if (pk) {
+          regel = { omschrijving: `${pk.dienst}: pakket ${pk.naam}`.slice(0, 200), aantal: 1, prijs_cent: pk.prijs_cent || 0 };
+          notitie = `Pakket gekozen op je website: ${pk.naam} (${pk.dienst}), ${pk.prijs || "zonder prijs"}.`
+            + (pk.vanaf ? " Op je website staat 'vanaf': controleer de prijs." : "") + (pk.prijs_cent ? "" : " Er staat geen bedrag bij: vul de prijs zelf in.")
+            + "\n\n" + notitie;
+        } else if (k.pakket) notitie = `Gekozen pakket: ${k.pakket} (staat niet meer op je website; vul de prijs zelf in).\n\n` + notitie;
+        if (k.referentie) notitie = `Kenmerk of inkoopnummer van de klant: ${k.referentie} (zet het op de factuur als ze daarom vragen).\n\n` + notitie;
+        const b = { soort: "offerte", regels: [regel], onderwerp: k.dienst || "", locatie: String(k.locatie || "").slice(0, 200),
+          datum_opdracht: /^\d{4}-\d{2}-\d{2}$/.test(k.datum || "") ? k.datum : "", aanbod_tekst: aanbod || "", notities: notitie.slice(0, 4000),
+          klant: { naam: bedrijf || k.naam || k.email || "Onbekend", contactpersoon: bedrijf && k.naam ? k.naam : "", email: k.email || "",
+            telefoon: k.telefoon || "", adres, kvk: k.kvk || "", btw_nummer: k.btw || "" } };
+        const uit = await conceptWijz(st, null, b);
+        uit.wijz[AV_TEL] = await zetTel(st, id, { status: "behandeld", document_uuid: uit.resultaat.id });
+        return { wijz: uit.wijz, resultaat: { uuid: uit.resultaat.id, id: uit.resultaat.id } };
+      }, "Offerte uit aanvraag (telefoon)");
+    }
+    // -- (2.0.5) Bonnetjes zonder computer: in bonnen/nieuw/ in je repository. Je computer zet ze bij Kosten (de nieuwe
+    // bonnetjes) zodra hij weer aan staat, en haalt ze dan hier weg. --
+    const BON_MAP = "bonnen/nieuw/";
+    async function bonnenOnline() {
+      const st = await laad(true);
+      const namen = [...st.boom.keys()].filter((p) => p.startsWith(BON_MAP)).map((p) => p.slice(BON_MAP.length)).sort().reverse();
+      return { te_verwerken: namen.length, laatste: namen.slice(0, 10).map((naam) => ({ naam })), online: true };
+    }
+    async function bonErbij(naam, bytes) {
+      if (!/^[^/\\]{1,140}\.(jpg|png|pdf|webp|heic)$/.test(naam)) throw new Error("Onbekend soort bestand.");
+      const nu = await laad();
+      if (nu.inst && nu.inst.actief === false) throw new Error("Je computer werkt niet meer via GitHub. Stuur het bonnetje als je computer aan staat.");
+      return transactie(async (st) => {
+        let pad = BON_MAP + naam;
+        for (let n = 2; st.boom.has(pad); n++) pad = BON_MAP + naam.replace(/(\.\w+)$/, ` (${n})$1`);
+        return { wijz: { [pad]: bytes }, resultaat: { ok: true, naam: pad.slice(BON_MAP.length) } };
+      }, "Bonnetje van de telefoon");
+    }
+    const BON_ROUTES = [["GET", /^\/api\/bonnen$/, () => bonnenOnline()]];
+
+    const AANVRAAG_ROUTES = [
+      ["GET", /^\/api\/aanvragen$/, () => aanvragenLijst()],
+      ["GET", /^\/api\/teller$/, () => aanvragenTeller()],
+      ["POST", /^\/api\/aanvragen\/gezien$/, () => ({ ok: true })],
+      ["POST", /^\/api\/aanvraag\/(\d+)\/status$/, (m, q, b) => aanvraagStatus(m[1], (b || {}).status)],
+      ["POST", /^\/api\/aanvraag\/(\d+)\/offerte$/, (m) => aanvraagOfferte(m[1])],
+    ];
+
     // de adressen die de app gebruikt, met dezelfde antwoorden als je computer
     const ROUTES = [
       ["GET", /^\/api\/gegevens$/, () => gegevens()],
@@ -463,15 +631,24 @@
       ["GET", /^\/api\/concept\/([0-9a-f-]{36})\/controle$/, (m) => controle(m[1])],
       ["POST", /^\/api\/concept\/([0-9a-f-]{36})\/definitief$/, (m) => definitief(m[1])],
     ];
-    function vind(pad, methode) {
+    function vind(pad, methode, routes = ROUTES) {
       const [p, qs = ""] = String(pad).split("?");
-      for (const [m, re, f] of ROUTES) { const g = re.exec(p); if (m === methode && g) return { f, g, q: new URLSearchParams(qs) }; }
+      for (const [m, re, f] of routes) { const g = re.exec(p); if (m === methode && g) return { f, g, q: new URLSearchParams(qs) }; }
       return null;
     }
     return {
       repo: `${cfg.eigenaar}/${cfg.repo}`,
       hoortErbij: (pad, methode = "GET") => !!vind(pad, methode),
       api: (pad, { methode = "GET", body } = {}) => { const r = vind(pad, methode); if (!r) throw new Error("Onbekend."); return r.f(r.g, r.q, body); },
+      // (2.0.4) aanvragen en (2.0.5) bonnetjes zonder computer (alleen als je computer niet bereikbaar is)
+      aanvragenAan: !!AV,
+      hoortBijAanvragen: (pad, methode = "GET") => !!vind(pad, methode, [...(AV ? AANVRAAG_ROUTES : []), ...BON_ROUTES]),
+      aanvraagApi: (pad, { methode = "GET", body } = {}) => {
+        const r = vind(pad, methode, [...(AV ? AANVRAAG_ROUTES : []), ...BON_ROUTES]);
+        if (!r) throw new Error("Onbekend.");
+        return r.f(r.g, r.q, body);
+      },
+      bonErbij,
       gegevens, pdf, wachtOpPdf, laad,
     };
   }

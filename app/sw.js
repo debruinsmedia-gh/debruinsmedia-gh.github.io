@@ -1,5 +1,5 @@
 /* Zorgt dat de app ook zonder internet opent. VERSIE wordt bij elke publicatie ingevuld door DBM Suite. */
-const VERSIE = "dbm-4.23.7-6d00d1ab";
+const VERSIE = "dbm-4.24.0-580f671b";
 const BESTANDEN = ["./", "index.html", "app.css", "app.js", "prijzen.js", "manifest.webmanifest", "icoon-192.png", "icoon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSIE).then((c) => c.addAll(BESTANDEN)).then(() => self.skipWaiting()));
