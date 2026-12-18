@@ -246,6 +246,8 @@
           email: k.email || "", telefoon: k.telefoon || "", adres: k.adres || "", kvk: k.kvk || "", btw_nummer: k.btw_nummer || "" })).sort((a, b) => a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" })),
         bedrijf: { naam: (inst.bedrijf || {}).bedrijfsnaam || "De Bruins Media" },
         mail: { afzender: (inst.mail || {}).afzender || "", ingesteld: true, gmail: true },
+        mail_aanvraag: { ...(((inst.mail || {}).sjablonen || {}).aanvraag || {}), voor: inst.aanvraag_voor || [],  // (DBM 4.29)
+          waarden: Object.fromEntries(["bedrijfsnaam", "eigenaar", "telefoon", "website", "email"].map((k) => [k, (inst.bedrijf || {})[k] || ""])) },
         teller: { nieuwe_aanvragen: 0, laatste: 0, concepten: st.overzicht.documenten.filter((x) => !x.nummer).length },
         online: { actief: inst.actief !== false, repo: `${cfg.eigenaar}/${cfg.repo}` },
       };
@@ -422,7 +424,8 @@
       return transactie(async (st) => {
         const d = await doc(st, uuid);
         const aan = String(b.aan || "").trim().slice(0, 500);
-        d.verzendingen = [...(d.verzendingen || []), { verstuurd: nu(), aan, cc: "", onderwerp: String(b.onderwerp || "").slice(0, 500) }];
+        d.verzendingen = [...(d.verzendingen || []), { verstuurd: nu(), aan, cc: String(b.cc || "").trim().slice(0, 500),
+          bcc: String(b.bcc || "").trim().slice(0, 500), onderwerp: String(b.onderwerp || "").slice(0, 500) }];
         d.gewijzigd = nu();
         const wijz = { [docPad(uuid)]: dump(d), "overzicht.json": overzichtMet(st, [d]) };
         const adressen = aan.split(/[,;\s]+/).filter(Boolean);
@@ -605,7 +608,28 @@
         return { wijz: { [pad]: bytes }, resultaat: { ok: true, naam: pad.slice(BON_MAP.length) } };
       }, "Bonnetje van de telefoon");
     }
-    const BON_ROUTES = [["GET", /^\/api\/bonnen$/, () => bonnenOnline()]];
+    // -- (2.0.8) Foto's voor je website zonder computer: in websitefotos/nieuw/ (of websitefotos/nieuw/<pagina>/). Je computer
+    // zet ze in 10 Website › Pagina's - van telefoon zodra hij weer aan staat, en haalt ze dan hier weg. --
+    const WEBFOTO_MAP = "websitefotos/nieuw/";
+    async function webfotosOnline() {
+      const st = await laad(true);
+      const paden = [...st.boom.keys()].filter((p) => p.startsWith(WEBFOTO_MAP)).map((p) => p.slice(WEBFOTO_MAP.length)).sort().reverse();
+      return { te_verwerken: paden.length, online: true, paginas: ((st.inst || {}).website_paginas || []).filter((x) => typeof x === "string"),
+               laatste: paden.slice(0, 10).map((p) => { const d = p.split("/"); return d.length > 1 ? { naam: d[1], pagina: d[0] } : { naam: d[0], pagina: "" }; }) };
+    }
+    async function webfotoErbij(naam, pagina, bytes) {
+      if (!/^[^/\\]{1,120}\.(jpg|png|webp)$/.test(naam)) throw new Error("Alleen foto's in jpg, png of webp.");
+      if (pagina && (!/^[^/\\]{1,60}$/.test(pagina) || /^[_.]/.test(pagina))) pagina = "";
+      const nu = await laad();
+      if (nu.inst && nu.inst.actief === false) throw new Error("Je computer werkt niet meer via GitHub. Stuur de foto's als je computer aan staat.");
+      return transactie(async (st) => {
+        const map = WEBFOTO_MAP + (pagina ? `${pagina}/` : "");
+        let pad = map + naam;
+        for (let n = 2; st.boom.has(pad); n++) pad = map + naam.replace(/(\.\w+)$/, ` (${n})$1`);
+        return { wijz: { [pad]: bytes }, resultaat: { ok: true, naam: pad.slice(map.length), pagina } };
+      }, "Foto voor de website van de telefoon");
+    }
+    const BON_ROUTES = [["GET", /^\/api\/bonnen$/, () => bonnenOnline()], ["GET", /^\/api\/websitefotos$/, () => webfotosOnline()]];
 
     const AANVRAAG_ROUTES = [
       ["GET", /^\/api\/aanvragen$/, () => aanvragenLijst()],
@@ -648,7 +672,7 @@
         if (!r) throw new Error("Onbekend.");
         return r.f(r.g, r.q, body);
       },
-      bonErbij,
+      bonErbij, webfotoErbij,
       gegevens, pdf, wachtOpPdf, laad,
     };
   }
