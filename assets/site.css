@@ -1148,6 +1148,16 @@ video.foto-film.vergrootbaar { cursor: zoom-in; }
 .filmgroot-kwaliteit[data-auto]::after { content: " · automatisch ▾"; font-weight: 400; }
 .filmgroot-keuze { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .filmgroot-kwaliteitvak:focus-within .filmgroot-kwaliteit { outline: 2px solid #fff; outline-offset: 2px; }
+/* (4.40) laden tot er genoeg klaarstaat, en een melding als de verbinding een versie niet aankan */
+.filmgroot-laden { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: grid; gap: 10px;
+  justify-items: center; padding: 14px 18px; border-radius: 12px; background: rgba(20, 18, 16, .62); color: #fff;
+  font: 500 14px/1.3 var(--letter, sans-serif); pointer-events: none; text-align: center; }
+.filmgroot-laden[hidden], .filmgroot-melding[hidden] { display: none; }
+.filmgroot-balk { display: block; width: 180px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.filmgroot-balk span { display: block; width: 0; height: 100%; background: #fff; transition: width .25s linear; }
+.filmgroot-melding { position: absolute; top: 62px; left: 12px; z-index: 2; max-width: min(460px, calc(100vw - 84px)); margin: 0;
+  padding: 9px 12px; border-radius: 10px; background: rgba(20, 18, 16, .78); color: #fff; font: 400 13px/1.45 var(--letter, sans-serif); }
+@media (prefers-reduced-motion: reduce) { .filmgroot-balk span { transition: none; } }
 
 /* ---------- (4.11) Foto's en films vrij plaatsen: elke foto of film op zijn eigen plek (in procenten van de breedte) ---------- */
 .blok-vrij .vrij-vlak { position: relative; width: 100%; container-type: inline-size; margin-top: 8px; }
