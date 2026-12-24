@@ -1186,7 +1186,7 @@ var dbmOntwerpOpslag = (function () {
     toonLaden(true, 0, 0, "Laden");
     video.src = huidig.src;
     video.addEventListener("loadedmetadata", function () {
-      if (tijd > 0.2) try { video.currentTime = tijd; } catch (e) { /* */ }
+      // (4.40.1) groot bekijken begint altijd bij het begin van de film, ook als de kleine film al verder was
       bufferEnSpeel("Laden", opstarten);
     }, { once: true });
     function sluit() {
